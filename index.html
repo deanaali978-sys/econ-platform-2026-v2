@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة محاضرات كلية الإدارة والاقتصاد - قسم المحاسبة</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
  /* ===== 1. عارض PDF المدمج ورسائل حالة Supabase ===== */
 .sb-status {
   display: flex;
@@ -107,6 +108,7 @@
   border: 1px solid #dbe4ef;
   color: #0f172a;
 }
+    </style>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -364,6 +366,68 @@
       .layout { display: block; padding: 0; }
       .card { box-shadow: none; border: 1px solid #cbd5e1; }
     }
+    /* === LEGACY VISUAL SKIN (COLORS + SVG BACKDROPS ONLY) === */
+:root {
+  --legacy-navy-1: #06162e;
+  --legacy-navy-2: #0c274d;
+  --legacy-blue: #0b84e8;
+  --legacy-cream: #f5f2eb;
+  --legacy-bg: #f4f6f9;
+  --legacy-ink: #0f172a;
+}
+
+/* خلفية واجهة الدخول: تدرج كحلي + رسم دفتر/قلم SVG مدمج كبديل آمن للصور */
+.login-hero,
+.auth-visual,
+[class*="login"] [class*="right"],
+[class*="auth"] [class*="banner"] {
+  background-color: var(--legacy-navy-1);
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(11, 132, 232, 0.34), transparent 46%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Cg fill='none' stroke='%2393c5fd' stroke-opacity='0.22' stroke-width='2'%3E%3Crect x='140' y='130' width='520' height='260' rx='14'/%3E%3Cline x1='400' y1='130' x2='400' y2='390'/%3E%3Cpath d='M185 195h170M185 235h150M185 275h165M445 195h170M445 235h140M445 275h160'/%3E%3Cpath d='M520 340l135-135 28 28-135 135-38 10z' fill='%230b84e8' fill-opacity='0.25'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(135deg, var(--legacy-navy-1) 0%, var(--legacy-navy-2) 100%);
+  background-size: cover, 88% auto, cover;
+  background-position: center, center bottom, center;
+  background-repeat: no-repeat;
+}
+
+/* بطاقة تسجيل الدخول والأزرار بنفس الهوية */
+.login-card,
+.auth-card {
+  background: var(--legacy-cream) !important;
+  color: var(--legacy-ink);
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(6, 22, 46, 0.25);
+}
+
+.login-card button[type="submit"],
+.auth-card .btn-primary,
+.login-submit {
+  background: linear-gradient(180deg, #1792f5 0%, var(--legacy-blue) 100%) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+
+/* بانر المكتبة الأكاديمية: إيحاء أرفف الكتب والعمق الكحلي */
+.library-banner,
+.lectures-hero,
+.hero-banner {
+  background-color: var(--legacy-navy-1);
+  background-image:
+    linear-gradient(90deg, rgba(6, 22, 46, 0.94) 0%, rgba(12, 39, 77, 0.84) 55%, rgba(6, 22, 46, 0.96) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%2338bdf8' fill-opacity='0.14'%3E%3Crect x='8' y='18' width='14' height='64' rx='2'/%3E%3Crect x='26' y='10' width='18' height='72' rx='2'/%3E%3Crect x='49' y='24' width='12' height='58' rx='2'/%3E%3Crect x='66' y='14' width='20' height='68' rx='2'/%3E%3Crect x='92' y='20' width='15' height='62' rx='2'/%3E%3Crect x='112' y='12' width='17' height='70' rx='2'/%3E%3Crect x='134' y='26' width='16' height='56' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover, 160px 90px;
+  background-repeat: repeat-x;
+}
+
+/* رسوم بديلة أنيقة للصور المصغرة في بطاقات المحاضرات عند غياب الصورة */
+.lecture-card .thumb,
+.lecture-thumb,
+.card-cover {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(11, 132, 232, 0.35), transparent 50%),
+    linear-gradient(135deg, #0b2240 0%, #193b66 100%);
+}
   </style>
 </head>
 <body>
