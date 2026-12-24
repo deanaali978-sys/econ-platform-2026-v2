@@ -455,6 +455,35 @@ section.hero.no-focus,
     radial-gradient(circle at 85% 20%, rgba(11, 132, 232, 0.35), transparent 50%),
     linear-gradient(135deg, #0b2240 0%, #193b66 100%) !important;
 }
+    /* === LEGACY VISUAL SKIN: #platformShell OVERRIDE === */
+#platformShell,
+#platformShell .layout,
+#platformShell .content,
+#platformShell section.card,
+#platformShell section.card.sec,
+#platformShell .card {
+  background: var(--legacy-cream, #f5f2eb) !important;
+  color: var(--legacy-ink, #0f172a) !important;
+  border-color: rgba(12, 39, 77, 0.16) !important;
+}
+
+#platformShell .sidebar,
+aside#sidebar.sidebar {
+  background: var(--legacy-navy-2, #0c274d) !important;
+  color: #f8fafc !important;
+}
+
+#platformShell .sidebar a,
+#platformShell .sidebar button,
+aside#sidebar.sidebar a,
+aside#sidebar.sidebar button {
+  color: #f8fafc !important;
+}
+
+#platformShell .card-head,
+#platformShell .card-head * {
+  color: inherit;
+}
   </style>
 </head>
 <body>
