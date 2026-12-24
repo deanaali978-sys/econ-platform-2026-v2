@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة محاضرات كلية الإدارة والاقتصاد - قسم المحاسبة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f2942;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #e11d48;
+      --shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.18);
+    }
+
+    html.dark {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #162238;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #1d4ed8;
+      --shadow: 0 10px 25px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* شريط الإعلانات */
+    .ticker {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 16px;
+      font-size: 13px;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-inline-start: 100%;
+      animation: tickerMove 32s linear infinite;
+    }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    html[dir="ltr"] .ticker-track { animation-name: tickerMoveLtr; }
+    @keyframes tickerMoveLtr {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* شريط علوي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f2942, #10b981);
+      color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 14px;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: var(--text); }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); padding: 7px 12px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #042016; }
+    .btn-navy { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #1f1300; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+    /* معرض الصور القلابة العلمية */
+    .hero {
+      position: relative; min-height: 230px;
+      background: linear-gradient(125deg, #0b1f3a, #10375c 55%, #0b4f4a);
+      color: #fff; overflow: hidden; border-bottom: 1px solid var(--border);
+    }
+    .hero-slide { display: none; padding: 30px 24px 54px; max-width: 1480px; margin: 0 auto; position: relative; z-index: 2; }
+    .hero-slide.active { display: block; }
+    .hero-tag {
+      display: inline-block; background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(110, 231, 183, 0.45); color: #a7f3d0;
+      padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 32px); font-weight: 900; }
+    .hero p { margin: 0 0 14px; max-width: 820px; color: #e2e8f0; font-size: 14px; }
+    .hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.22; pointer-events: none; }
+    .hero-controls {
+      position: absolute; bottom: 12px; inset-inline: 24px; z-index: 3;
+      display: flex; align-items: center; justify-content: space-between; max-width: 1480px; margin: 0 auto;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.4); cursor: pointer; }
+    .dot.active { background: #34d399; width: 24px; }
+
+    /* التخطيط العام */
+    .layout {
+      max-width: 1480px; margin: 0 auto; display: grid;
+      grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; align-items: start;
+    }
+
+    .sidebar {
+      position: sticky; top: 72px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
+    }
+
+    .user-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 12px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; text-align: start; background: transparent; border: 0;
+      padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    .content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    input, select, textarea {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; width: 100%;
+    }
+    .row > input, .row > select, .row > button, .row > label { width: auto; }
+    .grow { flex: 1 1 200px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: start; }
+    th { background: var(--surface-2); font-weight: 800; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.14); color: var(--accent-dark);
+    }
+    html.dark .badge { color: #6ee7b7; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+    .badge-danger { background: rgba(225, 29, 72, 0.16); color: #be123c; }
+
+    /* نوافذ منبثقة */
+    .modal {
+      position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.68);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 620px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box.wide { max-width: 960px; }
+
+    /* إشعارات */
+    .toasts { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow);
+    }
+
+    .focus-mode .no-focus { display: none !important; }
+    .focus-mode .layout { grid-template-columns: 1fr; }
+
+    /* واجهة الدخول المنفصلة */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 100; display: grid;
+      grid-template-columns: 1.15fr 0.85fr; background: #060e1f; color: #fff; overflow-y: auto;
+    }
+    .auth-visual {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 34px; background: linear-gradient(145deg, #071b36 0%, #0d3a5c 55%, #084c47 100%); overflow: hidden;
+    }
+    .auth-slide { display: none; position: relative; z-index: 2; max-width: 620px; margin-top: 24px; }
+    .auth-slide.active { display: block; }
+    .auth-slide h2 { margin: 10px 0 12px; font-size: clamp(24px, 3vw, 36px); font-weight: 900; }
+    .auth-slide p { margin: 0; color: #dbeafe; font-size: 15px; }
+
+    .auth-panel { display: flex; align-items: center; justify-content: center; padding: 26px; background: var(--surface); color: var(--text); }
+    .auth-card {
+      width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
+    }
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-inline-end: 44px; }
+    .pass-toggle { position: absolute; inset-inline-end: 8px; background: transparent; border: 0; cursor: pointer; font-size: 15px; padding: 4px 6px; }
+
+    @media (max-width: 960px) {
+      .auth-gate { grid-template-columns: 1fr; }
+      .auth-visual { min-height: 230px; padding: 20px; }
+    }
+
+    .drawer-toggle { display: none; }
+    @media (max-width: 960px) {
+      .drawer-toggle { display: inline-flex; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 285px; z-index: 50;
+        border-radius: 0; transform: translateX(110%); transition: transform 0.2s ease; overflow-y: auto;
+      }
+      html[dir="ltr"] .sidebar { transform: translateX(-110%); }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    @media print {
+      .no-print, .topbar, .ticker, .hero, .sidebar, .toasts, .modal, .auth-gate { display: none !important; }
+      .layout { display: block; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- واجهة تسجيل الدخول المنفصلة -->
+  <section id="authGate" class="auth-gate" aria-label="واجهة تسجيل الدخول">
+    <div class="auth-visual">
+      <svg class="hero-svg" viewBox="0 0 1200 400" preserveAspectRatio="none">
+        <path d="M0 90 H1200 M0 200 H1200 M0 310 H1200 M300 0 V400 M650 0 V400 M1000 0 V400" stroke="#6ee7b7" stroke-dasharray="7 7" fill="none"/>
+        <polyline points="60,330 310,245 560,275 840,145 1130,85" stroke="#fbbf24" stroke-width="3.5" fill="none"/>
+      </svg>
+
+      <div class="row" style="justify-content:space-between; position:relative; z-index:2;">
+        <div class="brand">
+          <div class="brand-badge">AC</div>
+          <div>
+            <div id="gateBrandTitle">كلية الإدارة والاقتصاد • المحاسبة</div>
+            <div id="gateClock" style="font-size:12px; color:#cbd5e1;">--:--:--</div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="gateThemeBtn" type="button" class="btn">🌓</button>
+          <button id="gateLangBtn" type="button" class="btn">🌐 EN/AR</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="auth-slide active">
+          <span class="hero-tag">SCIENTIFIC SLIDE 01 • GOVERNANCE</span>
+          <h2 id="gateSlide1Title">بوابة الدخول الأكاديمية لقسم المحاسبة</h2>
+          <p id="gateSlide1Desc">الدخول حصراً عبر البريد الإلكتروني وكلمة المرور. حسابات الطلاب تعمل بصلاحية القراءة فقط، وإدارة الحسابات والمواد والمحاضرات بيد الأدمن.</p>
+        </div>
+        <div class="auth-slide">
+          <span class="hero-tag">SCIENTIFIC SLIDE 02 • CURRICULUM</span>
+          <h2>المواد السبع + 9 محاضرات PDF مدمجة</h2>
+          <p>المحاسبة، حقوق الإنسان، الاقتصاد، الرياضيات، الإنكليزي، مبادئ الإدارة، والعمال مع عارض PDF مدمج وبديل نصي واختبارات.</p>
+        </div>
+        <div class="auth-slide">
+          <span class="hero-tag">SCIENTIFIC SLIDE 03 • SECURITY & SUPABASE</span>
+          <h2>حماية البيانات وسجل تدقيق كامل</h2>
+          <p>كل عملية إضافة أو حذف أو تعديل تُسجّل بالتاريخ والوقت، مع دعم Supabase وإعدادات الربط دون حلقات إعادة تحميل.</p>
+        </div>
+
+        <div class="row" style="justify-content:space-between; margin-top:20px; position:relative; z-index:2;">
+          <div id="gateDots" class="dots"></div>
+          <div class="row">
+            <button id="gatePrev" type="button" class="btn">◀</button>
+            <button id="gateNext" type="button" class="btn">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <h1 id="gateHeading" style="margin:0; font-size:22px; font-weight:900;">تسجيل الدخول</h1>
+            <div id="gateSub" class="muted">أدخل البريد الإلكتروني وكلمة المرور للوصول إلى المنصة</div>
+          </div>
+          <span class="badge">Auth Gate</span>
+        </div>
+
+        <form id="gateLoginForm" style="display:flex; flex-direction:column; gap:10px;">
+          <input id="gateEmail" type="email" required autocomplete="username" placeholder="البريد الإلكتروني" />
+          <div class="pass-wrap">
+            <input id="gatePass" type="password" required autocomplete="current-password" placeholder="كلمة المرور" />
+            <button id="gateTogglePass" type="button" class="pass-toggle" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+          </div>
+          <button type="submit" class="btn btn-primary" style="padding:10px;">دخول إلى المنصة</button>
+          <div id="gateMsg" class="muted" style="min-height:18px; font-weight:700;"></div>
+        </form>
+
+        <div class="row" style="justify-content:space-between; margin-top:8px;">
+          <button id="gateResetLocalBtn" type="button" class="btn" style="font-size:11px;">Reset Local Session</button>
+          <span class="muted">Admin: akalf49@gmail.com</span>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
+
+        <div style="font-size:12px; font-weight:800; margin-bottom:6px;">نسيت كلمة المرور؟ إرسال طلب للأدمن</div>
+        <form id="gateResetForm" style="display:flex; flex-direction:column; gap:8px;">
+          <input id="gateResetEmail" type="email" required placeholder="البريد الإلكتروني المسجل" />
+          <div class="pass-wrap">
+            <input id="gateResetPass" type="password" required minlength="6" placeholder="كلمة المرور الجديدة المقترحة" />
+            <button id="gateToggleResetPass" type="button" class="pass-toggle" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+          </div>
+          <button type="submit" class="btn btn-warn">إرسال طلب الاستعادة للأدمن</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- المنصة الرئيسية -->
+  <div id="platformShell" class="hidden">
+    <div class="ticker no-focus no-print">
+      <div id="tickerTrack" class="ticker-track"></div>
+    </div>
+
+    <header class="topbar no-focus no-print">
+      <div class="row">
+        <button id="drawerToggle" type="button" class="btn drawer-toggle" aria-label="القائمة">☰</button>
+        <div class="brand">
+          <div class="brand-badge">AC</div>
+          <div>
+            <div id="brandTitle">كلية الإدارة والاقتصاد • المحاسبة</div>
+            <div id="clockDisplay" class="muted">--:--:--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span id="weatherChip" class="chip">🌤️ 24°C • معتدل</span>
+        <span id="gpsChip" class="chip">📍 GPS</span>
+        <button id="gpsBtn" type="button" class="btn">GPS</button>
+        <button id="themeBtn" type="button" class="btn">🌓</button>
+        <button id="langBtn" type="button" class="btn">🌐 EN/AR</button>
+        <button id="focusBtn" type="button" class="btn">📖 قراءة</button>
+        <button id="qrBtn" type="button" class="btn">📱 QR</button>
+        <button id="sbModalBtn" type="button" class="btn">🗄️ Supabase</button>
+        <button id="printBtn" type="button" class="btn">🖨️ طباعة</button>
+        <span id="authHeaderSlot"></span>
+      </div>
+    </header>
+
+    <!-- معرض الصور القلابة العلمية -->
+    <section class="hero no-focus" aria-label="معرض الصور القلابة العلمية">
+      <svg class="hero-svg" viewBox="0 0 1200 320" preserveAspectRatio="none">
+        <path d="M0 70 H1200 M0 160 H1200 M0 250 H1200 M240 0 V320 M600 0 V320 M960 0 V320" stroke="#6ee7b7" stroke-dasharray="6 6" fill="none"/>
+        <polyline points="80,260 280,190 480,220 740,115 1080,75" stroke="#fbbf24" stroke-width="3" fill="none"/>
+      </svg>
+
+      <div class="hero-slide active">
+        <span class="hero-tag">FIG 01 • ACCOUNTING LEDGER & GOVERNANCE</span>
+        <h1>منصة محاضرات قسم المحاسبة — كلية الإدارة والاقتصاد</h1>
+        <p>إدارة الحسابات والصلاحيات والمواد وإضافة/حذف محاضرات PDF حصراً للأدمن، مع عارض PDF مدمج وبديل نصي وأرشفة وحضور وغياب.</p>
+        <div class="row">
+          <button id="heroAddBtn" type="button" class="btn btn-primary">+ إضافة محاضرة PDF</button>
+          <button id="heroAdminBtn" type="button" class="btn btn-warn">لوحة الأدمن والصلاحيات</button>
+        </div>
+      </div>
+
+      <div class="hero-slide">
+        <span class="hero-tag">FIG 02 • CORE CURRICULUM (7 SUBJECTS + CUSTOM)</span>
+        <h1>المحاسبة • حقوق الإنسان • الاقتصاد • الرياضيات • الإنكليزي • الإدارة • العمال</h1>
+        <p>تنبيه: ملفا (ماده محاسبه محاضره اولى.pdf) و(المحاضره الاوله اساسيات المحاسبه.pdf) يمثلان المحاضرة نفسها وتم دمجهما في سجل واحد.</p>
+      </div>
+
+      <div class="hero-slide">
+        <span class="hero-tag">FIG 03 • AUDIT TRAIL & SUPABASE READY</span>
+        <h1>تقارير استخدام كاملة وأمان وحقوق ملكية</h1>
+        <p>الطلاب يعملون بصلاحية القراءة فقط افتراضياً، وكل عملية دخول أو إضافة أو حذف تُسجّل بالتاريخ والوقت.</p>
+      </div>
+
+      <div class="hero-controls">
+        <div id="heroDots" class="dots"></div>
+        <div class="row">
+          <button id="prevSlide" type="button" class="btn">◀</button>
+          <button id="toggleSlide" type="button" class="btn">❚❚</button>
+          <button id="nextSlide" type="button" class="btn">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الهيكل الرئيسي -->
+    <div class="layout">
+      <aside id="sidebar" class="sidebar no-focus no-print">
+        <div class="user-box">
+          <div id="roleLabel" class="badge">قراءة فقط</div>
+          <div id="userEmailLabel" style="font-weight:700; margin-top:6px;">--</div>
+          <div id="userTaskLabel" class="muted" style="margin-top:3px;">--</div>
+        </div>
+
+        <nav id="navMenu" class="nav-list">
+          <button class="nav-btn active" data-sec="lectures">📚 المحاضرات والأرشيف</button>
+          <button class="nav-btn" data-sec="subjects">🗂️ المواد الدراسية</button>
+          <button class="nav-btn admin-only-nav" data-sec="new-subjects">🆕 مواد جديدة / قيد المراجعة</button>
+          <button class="nav-btn" data-sec="chat">💬 الدردشة الداخلية</button>
+          <button class="nav-btn" data-sec="attendance">✅ الحضور والغياب</button>
+          <button class="nav-btn" data-sec="quizzes">📝 الاختبارات والواجبات</button>
+          <button class="nav-btn" data-sec="timetable">🗓️ الجدول الأسبوعي</button>
+          <button class="nav-btn" data-sec="gpa">🧮 حاسبة المعدل GPA</button>
+          <button class="nav-btn" data-sec="flashcards">🃏 بطاقات المراجعة</button>
+          <button class="nav-btn" data-sec="leaderboard">🏆 لوحة المتصدرين</button>
+          <button class="nav-btn" data-sec="pomodoro">⏱️ مؤقت بومودورو</button>
+          <button class="nav-btn" data-sec="notes">🗒️ ملاحظاتي الشخصية</button>
+          <button class="nav-btn" data-sec="ai">🤖 المساعد الذكي AI</button>
+          <button class="nav-btn admin-only-nav" data-sec="reports">📊 تقرير المستخدمين والتدقيق</button>
+          <button class="nav-btn admin-only-nav" data-sec="admin">🛡️ إدارة الأدمن والصلاحيات</button>
+          <button class="nav-btn" data-sec="security">⚖️ الأمان والحقوق</button>
+        </nav>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="exportBtn" type="button" class="btn btn-navy grow">تصدير JSON</button>
+          <label class="btn grow" style="text-align:center;">
+            استيراد JSON
+            <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- 1. المحاضرات والأرشيف -->
+        <section id="sec-lectures" class="card sec">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">المحاضرات والأرشيف الأكاديمي</h2>
+              <div class="muted">9 محاضرات مدمجة من ملفات PDF + إمكانية إضافة وحذف محاضرات PDF للأدمن فقط</div>
+            </div>
+            <div class="row">
+              <button id="addLectureTopBtn" type="button" class="btn btn-primary admin-only-btn">+ إضافة محاضرة PDF</button>
+              <button id="autoArchiveBtn" type="button" class="btn btn-warn admin-only-btn">⚡ أتمتة الأرشفة</button>
+              <button id="toggleArchiveBtn" type="button" class="btn">عرض المؤرشفة</button>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:14px;">
+            <input id="searchLec" class="grow" type="text" placeholder="ابحث عن محاضرة أو تدريسي..." />
+            <select id="filterSubj"></select>
+            <select id="filterType">
+              <option value="الكل">كل الأنواع</option>
+              <option value="PDF">PDF</option>
+              <option value="ملزمة">ملزمة</option>
+              <option value="فيديو">فيديو</option>
+              <option value="مسألة محلولة">مسألة محلولة</option>
+            </select>
+          </div>
+          <div id="lecturesGrid" class="grid-3"></div>
+        </section>
+
+        <!-- 2. المواد الدراسية -->
+        <section id="sec-subjects" class="card sec hidden">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">المواد الدراسية المعتمدة</h2>
+              <div class="muted">المحاسبة (ACC)، حقوق الإنسان (HR)، الاقتصاد (ECO)، الرياضيات (MTH)، الإنكليزي (ENG)، مبادئ الإدارة (MGT)، العمال (LBR)</div>
+            </div>
+            <form id="addSubjectForm" class="row admin-only-form">
+              <input id="newSubjectCode" type="text" placeholder="الرمز (مثل FIN)" style="width:110px;" />
+              <input id="newSubjectInput" type="text" required placeholder="اسم مادة جديدة..." />
+              <button type="submit" class="btn btn-primary">+ إضافة مادة جديدة</button>
+            </form>
+          </div>
+          <div id="subjectsGrid" class="grid-3"></div>
+        </section>
+
+        <!-- 3. مواد جديدة / قيد المراجعة (للأدمن فقط) -->
+        <section id="sec-new-subjects" class="card sec hidden">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">مواد جديدة / قيد المراجعة (الأدمن فقط)</h2>
+              <div class="muted">سجل المواد المضافة حديثاً مع إمكانية الاعتماد أو الإزالة</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>الرمز</th><th>اسم المادة</th><th>الحالة</th><th>المضاف بواسطة</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+            <tbody id="newSubjectsBody"></tbody>
+          </table>
+        </section>
+
+        <!-- 4. الدردشة الداخلية -->
+        <section id="sec-chat" class="card sec hidden">
+          <div class="card-head">
+            <h2 class="card-title">الدردشة الداخلية</h2>
+            <select id="chatRoom" style="width:auto;"></select>
+          </div>
+          <div id="chatBox" style="height:290px; overflow-y:auto; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin-bottom:10px;"></div>
+          <form id="chatForm" class="row">
+            <input id="chatInput" class="grow" type="text" required placeholder="اكتب رسالتك..." />
+            <button type="submit" class="btn btn-primary">إرسال</button>
+          </form>
+        </section>
+
+        <!-- 5. الحضور والغياب -->
+        <section id="sec-attendance" class="card sec hidden">
+          <div class="card-head">
+            <h2 class="card-title">سجل الحضور والغياب</h2>
+            <form id="attForm" class="row admin-only-form">
+              <input id="attStudent" type="text" required placeholder="اسم الطالب" />
+              <select id="attSubj"></select>
+              <select id="attStatus">
+                <option value="حاضر">حاضر</option>
+                <option value="غائب">غائب</option>
+                <option value="متأخر">متأخر</option>
+              </select>
+              <button type="submit" class="btn btn-primary">تسجيل</button>
+            </form>
+          </div>
+          <table>
+            <thead><tr><th>الطالب</th><th>المادة</th><th>الحالة</th><th>الوقت</th></tr></thead>
+            <tbody id="attBody"></tbody>
+          </table>
+        </section>
+
+        <!-- 6. الاختبارات والواجبات -->
+        <section id="sec-quizzes" class="card sec hidden">
+          <h2 class="card-title" style="margin-bottom:12px;">الاختبارات القصيرة (من المحاضرات المدمجة)</h2>
+          <div id="quizBox" class="grid-2" style="margin-bottom:12px;"></div>
+          <div class="row">
+            <button id="gradeQuizBtn" type="button" class="btn btn-primary">تصحيح الاختبار</button>
+            <span id="quizResult" class="badge"></span>
+          </div>
+        </section>
+
+        <!-- 7. الجدول الأسبوعي -->
+        <section id="sec-timetable" class="card sec hidden">
+          <h2 class="card-title" style="margin-bottom:12px;">الجدول الأسبوعي والامتحانات</h2>
+          <div id="timetableGrid" class="grid-3"></div>
+        </section>
+
+        <!-- 8. حاسبة المعدل GPA -->
+        <section id="sec-gpa" class="card sec hidden">
+          <h2 class="card-title" style="margin-bottom:12px;">حاسبة المعدل التراكمي والدرجات</h2>
+          <div id="gpaList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
+          <div class="row">
+            <button id="addGpaBtn" type="button" class="btn">+ إضافة مادة</button>
+            <button id="calcGpaBtn" type="button" class="btn btn-primary">احسب المعدل</button>
+            <span id="gpaResult" class="badge"></span>
+          </div>
+        </section>
+
+        <!-- 9. بطاقات المراجعة -->
+        <section id="sec-flashcards" class="card sec hidden" style="text-align:center;">
+          <h2 class="card-title" style="margin-bottom:12px;">بطاقات المراجعة السريعة</h2>
+          <div id="cardFace" class="card" style="background:var(--primary); color:#fff; max-width:600px; margin:0 auto 14px; cursor:pointer;">
+            <div id="cardKind" style="font-size:12px; opacity:0.85;">سؤال</div>
+            <div id="cardText" style="font-size:18px; font-weight:800; margin-top:6px;"></div>
+          </div>
+          <div class="row" style="justify-content:center;">
+            <button id="flipCardBtn" type="button" class="btn btn-warn">قلب البطاقة</button>
+            <button id="nextCardBtn" type="button" class="btn btn-primary">التالية</button>
+          </div>
+        </section>
+
+        <!-- 10. لوحة المتصدرين -->
+        <section id="sec-leaderboard" class="card sec hidden">
+          <h2 class="card-title" style="margin-bottom:12px;">لوحة المتصدرين</h2>
+          <div id="leadersBox" class="grid-3"></div>
+        </section>
+
+        <!-- 11. مؤقت بومودورو -->
+        <section id="sec-pomodoro" class="card sec hidden" style="text-align:center;">
+          <h2 class="card-title">مؤقت بومودورو (25 / 5)</h2>
+          <div id="pomoMode" class="muted" style="margin-top:6px;">جلسة دراسة</div>
+          <div id="pomoClock" style="font-size:52px; font-weight:900; margin:12px 0;">25:00</div>
+          <div class="row" style="justify-content:center;">
+            <button id="pomoStart" type="button" class="btn btn-primary">بدء</button>
+            <button id="pomoPause" type="button" class="btn btn-warn">إيقاف</button>
+            <button id="pomoReset" type="button" class="btn">إعادة ضبط</button>
+          </div>
+        </section>
+
+        <!-- 12. ملاحظاتي الشخصية -->
+        <section id="sec-notes" class="card sec hidden">
+          <div class="card-head">
+            <h2 class="card-title">ملاحظاتي الشخصية (حفظ تلقائي)</h2>
+            <select id="notesSubj" style="width:auto;"></select>
+          </div>
+          <textarea id="notesArea" rows="7" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+        </section>
+
+        <!-- 13. المساعد الذكي AI -->
+        <section id="sec-ai" class="card sec hidden">
+          <h2 class="card-title" style="margin-bottom:10px;">المساعد الذكي AI</h2>
+          <div id="aiBox" style="height:240px; overflow-y:auto; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin-bottom:10px;"></div>
+          <form id="aiForm" class="row">
+            <input id="aiInput" class="grow" type="text" required placeholder="اسأل عن الفروض المحاسبية، العرض والطلب، المصفوفات، حقوق الإنسان..." />
+            <button type="submit" class="btn btn-navy">اسأل</button>
+          </form>
+        </section>
+
+        <!-- 14. تقرير المستخدمين والتدقيق (للأدمن فقط) -->
+        <section id="sec-reports" class="card sec hidden">
+          <div class="card-head">
+            <h2 class="card-title">تقرير المستخدمين وسجل التدقيق (الأدمن فقط)</h2>
+            <span class="badge">Audit Log</span>
+          </div>
+          <table>
+            <thead><tr><th>المستخدم</th><th>الدور</th><th>النشاط</th><th>الجهاز</th><th>التاريخ والوقت</th></tr></thead>
+            <tbody id="reportsBody"></tbody>
+          </table>
+        </section>
+
+        <!-- 15. إدارة الأدمن والصلاحيات والمهام -->
+        <section id="sec-admin" class="card sec hidden">
+          <div class="grid-2">
+            <div class="card" style="background:var(--surface-2);">
+              <h3 style="margin:0 0 10px;">إنشاء / تعديل حساب وتحديد الصلاحيات والمهام</h3>
+              <form id="userForm" style="display:flex; flex-direction:column; gap:8px;">
+                <input id="uName" type="text" required placeholder="الاسم الكامل" />
+                <input id="uEmail" type="email" required placeholder="البريد الإلكتروني" />
+                <input id="uPass" type="text" required placeholder="كلمة المرور" />
+                <select id="uRole">
+                  <option value="student_readonly">طالب (قراءة فقط افتراضياً)</option>
+                  <option value="lecturer">أستاذ / تدريسي</option>
+                  <option value="admin">مدير النظام (Admin)</option>
+                </select>
+                <div class="grid-2">
+                  <input id="uStage" type="text" placeholder="المرحلة / القسم" />
+                  <input id="uTask" type="text" placeholder="المهام المسندة" />
+                </div>
+                <div class="grid-2" style="font-size:12px;">
+                  <label><input id="pRead" type="checkbox" checked disabled /> قراءة فقط / اطلاع</label>
+                  <label><input id="pAtt" type="checkbox" /> إدارة الحضور والغياب</label>
+                  <label><input id="pChat" type="checkbox" checked /> الدردشة</label>
+                  <label><input id="pAnn" type="checkbox" /> الإعلانات</label>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ الحساب والصلاحيات</button>
+              </form>
+
+              <div class="card" style="margin-top:12px; padding:12px; background:var(--surface);">
+                <h4 style="margin:0 0 8px;">تغيير كلمة مرور الأدمن الرئيسي</h4>
+                <form id="adminPassForm" class="row">
+                  <input id="newAdminPass" class="grow" type="password" required minlength="6" placeholder="كلمة المرور الجديدة للأدمن" />
+                  <button type="submit" class="btn btn-navy">تحديث</button>
+                </form>
+              </div>
+
+              <div id="usersList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card" style="background:var(--surface-2);">
+                <h3 style="margin:0 0 8px;">طلبات استعادة كلمة المرور</h3>
+                <div id="recoveryList" style="display:flex; flex-direction:column; gap:6px;"></div>
+              </div>
+
+              <div class="card" style="background:var(--surface-2);">
+                <h3 style="margin:0 0 8px;">إرسال إعلان عاجل</h3>
+                <form id="annForm" class="row">
+                  <input id="annInput" class="grow" type="text" required placeholder="نص الإعلان..." />
+                  <button type="submit" class="btn btn-warn">نشر</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 16. الأمان وحقوق الملكية -->
+        <section id="sec-security" class="card sec hidden">
+          <h2 class="card-title" style="margin-bottom:8px;">الأمان وحقوق الملكية الفكرية</h2>
+          <p class="muted" style="font-size:13px;">
+            جميع المحاضرات والملازم مملوكة لكلية الإدارة والاقتصاد - قسم المحاسبة. حسابات الطلاب تعمل بصلاحية القراءة فقط افتراضياً، وإضافة/حذف محاضرات PDF وإدارة المواد والحسابات محصورة بالأدمن (akalf49@gmail.com).
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة محاضرة PDF (للأدمن فقط) -->
+  <div id="lecModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="card-head">
+        <h3 style="margin:0;">إضافة محاضرة PDF (الأدمن فقط)</h3>
+        <button id="closeLec" type="button" class="btn">✕</button>
+      </div>
+      <form id="lecForm" style="display:flex; flex-direction:column; gap:8px;">
+        <select id="lecSubj"></select>
+        <select id="lecType">
+          <option value="PDF">PDF</option>
+          <option value="ملزمة">ملزمة</option>
+          <option value="فيديو">فيديو</option>
+          <option value="مسألة محلولة">مسألة محلولة</option>
+        </select>
+        <input id="lecTitle" type="text" required placeholder="عنوان المحاضرة" />
+        <div class="grid-2">
+          <input id="lecInst" type="text" required placeholder="اسم التدريسي" />
+          <input id="lecStage" type="text" value="المرحلة الأولى" placeholder="المرحلة" />
+        </div>
+        <input id="lecSemester" type="text" value="الكورس الأول" placeholder="الفصل الدراسي" />
+        <label class="btn" style="justify-content:flex-start;">
+          📄 رفع ملف PDF من الجهاز (اختياري)
+          <input id="lecPdfFile" type="file" accept="application/pdf" class="hidden" />
+        </label>
+        <div id="lecPdfFileName" class="muted">لم يتم اختيار ملف محلي</div>
+        <input id="lecUrl" type="url" placeholder="أو الصق رابط PDF / Google Drive (https://...)" />
+        <textarea id="lecNotes" rows="3" placeholder="ملخص المحاضرة (يُعرض كبديل نصي إذا فشل PDF)"></textarea>
+        <input id="lecPoints" type="text" placeholder="النقاط الرئيسية (افصل بينها بفاصلة ،)" />
+        <button type="submit" class="btn btn-primary">حفظ المحاضرة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة عارض PDF المدمج + بديل نصي -->
+  <div id="viewerModal" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="card-head">
+        <div>
+          <h3 id="viewerTitle" style="margin:0;">عارض المحاضرة</h3>
+          <div id="viewerMeta" class="muted"></div>
+        </div>
+        <div class="row">
+          <a id="viewerNewTab" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-navy">فتح في تبويب جديد</a>
+          <button id="viewerPrintBtn" type="button" class="btn">🖨️ طباعة</button>
+          <button id="closeViewer" type="button" class="btn">✕</button>
+        </div>
+      </div>
+
+      <div id="viewerStatus" class="badge badge-warn" style="margin-bottom:10px;"></div>
+
+      <div id="viewerFrameWrap" style="width:100%; height:65vh; min-height:380px; border-radius:12px; overflow:hidden; background:#0f172a; margin-bottom:12px;">
+        <iframe id="viewerIframe" title="PDF Viewer" style="width:100%; height:100%; border:0;"></iframe>
+      </div>
+
+      <div id="viewerFallback" class="card" style="background:var(--surface-2); padding:14px;">
+        <div style="font-weight:800; margin-bottom:6px;">النص والملخص المعتمد للمحاضرة:</div>
+        <p id="viewerSummary" style="margin:0 0 8px;"></p>
+        <ul id="viewerPoints" style="margin:0; padding-inline-start:20px;"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد حذف محاضرة -->
+  <div id="deleteLecModal" class="modal hidden">
+    <div class="modal-box" style="max-width:420px; text-align:center;">
+      <h3 style="margin:0 0 8px;">تأكيد حذف المحاضرة</h3>
+      <p id="deleteLecText" class="muted" style="margin:0 0 14px;"></p>
+      <div class="row" style="justify-content:center;">
+        <button id="confirmDeleteLecBtn" type="button" class="btn btn-danger">نعم، احذف</button>
+        <button id="cancelDeleteLecBtn" type="button" class="btn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات Supabase -->
+  <div id="sbModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="card-head">
+        <h3 style="margin:0;">إعدادات Supabase و SQL</h3>
+        <button id="closeSbModal" type="button" class="btn">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" />
+        <input id="sbKeyInput" type="text" placeholder="Supabase Anon Key" />
+        <div class="row">
+          <button id="saveSbModalBtn" type="button" class="btn btn-primary">حفظ الإعدادات</button>
+          <button id="copySqlBtn" type="button" class="btn btn-navy">نسخ SQL Schema</button>
+        </div>
+        <pre id="sqlPreview" class="muted" style="background:var(--surface-2); padding:10px; border-radius:10px; overflow-x:auto; max-height:200px;">create table if not exists public.profiles (
+  email text primary key, role text, task text, active boolean default true
+);
+create table if not exists public.lectures (
+  id text primary key, subject text, title text, instructor text, pdf_url text, archived boolean default false
+);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة QR -->
+  <div id="qrModal" class="modal hidden">
+    <div class="modal-box" style="max-width:360px; text-align:center;">
+      <div class="card-head">
+        <h3 style="margin:0;">تطبيق الموبايل (QR Code)</h3>
+        <button id="closeQr" type="button" class="btn">✕</button>
+      </div>
+      <canvas id="qrCanvas" width="210" height="210" style="border:1px solid var(--border); border-radius:12px; background:#fff; margin:0 auto;"></canvas>
+      <div class="muted" style="margin-top:8px;">امسح الرمز لفتح المنصة على الهاتف.</div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'econ_accounting_canvas_v2';
+      const ADMIN_EMAIL = 'akalf49@gmail.com';
+      const DEFAULT_SUBJECTS = [
+        { code: 'ACC', name: 'المحاسبة' },
+        { code: 'HR', name: 'حقوق الإنسان' },
+        { code: 'ECO', name: 'الاقتصاد' },
+        { code: 'MTH', name: 'الرياضيات' },
+        { code: 'ENG', name: 'الإنكليزي' },
+        { code: 'MGT', name: 'مبادئ الإدارة' },
+        { code: 'LBR', name: 'العمال' }
+      ];
+
+      const DEFAULT_STATE = {
+        lang: 'ar',
+        dark: false,
+        currentUser: null,
+        users: [
+          {
+            name: 'المدير العام (الأدمن)',
+            email: ADMIN_EMAIL,
+            password: 'As123456@',
+            role: 'admin',
+            stage: 'عمادة الكلية - قسم المحاسبة',
+            active: true,
+            task: 'إدارة النظام والحسابات والمواد ومحاضرات PDF',
+            perms: { read: true, attendance: true, chat: true, announcements: true }
+          }
+        ],
+        recoveryRequests: [],
+        subjects: [...DEFAULT_SUBJECTS],
+        newSubjectsLog: [
+          { code: 'ACC', name: 'المحاسبة', status: 'معتمد', by: ADMIN_EMAIL, at: '2026-12-01' },
+          { code: 'ECO', name: 'الاقتصاد', status: 'معتمد', by: ADMIN_EMAIL, at: '2026-12-01' }
+        ],
+        lectures: [
+          {
+            id: 'acc-1', subject: 'المحاسبة', type: 'PDF',
+            title: 'أساسيات المحاسبة المالية - المحاضرة الأولى',
+            instructor: 'م.م ضي ماجد', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-01', url: '', pdfDataUrl: '', pdfName: 'المحاضرة الأولى محاسبة.pdf',
+            notes: 'تعريف المحاسبة وفق AICPA و AAA، أهدافها، الفروض الأربعة، المبادئ الأربعة، المستخدمون، والعلاقة بالعلوم. (ملاحظة: تم دمج ملفي المحاسبة الأولى المتكررين).',
+            keyPoints: ['الوحدة الاقتصادية، الاستمرارية، الدورية، القياس النقدي', 'الكلفة التاريخية، الاعتراف بالإيراد، المقابلة، الإفصاح الكافي'],
+            archived: false
+          },
+          {
+            id: 'hr-1', subject: 'حقوق الإنسان', type: 'PDF',
+            title: 'حقوق الإنسان والطفل والديمقراطية',
+            instructor: 'هيئة التدريس', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-02', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'الحضارات القديمة، الشرائع والأديان، الإعلان العالمي 1948، العهدان الدوليان 1966، دستور العراق 2005، واتفاقية حقوق الطفل 1989.',
+            keyPoints: ['الإعلان العالمي (1948) والعهدان الدوليان (1966)', 'الباب الثاني من دستور العراق (2005)'],
+            archived: false
+          },
+          {
+            id: 'mth-1', subject: 'الرياضيات', type: 'ملزمة',
+            title: 'المصفوفات (Matrices) - المحاضرة الأولى',
+            instructor: 'هيئة التدريس', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-03', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'السعة (m×n)، القطر الرئيسي، مصفوفة الوحدة، المصفوفات المثلثية، تساوي المصفوفات، وتمارين واجب.',
+            keyPoints: ['سعة المصفوفة = الصفوف × الأعمدة', 'مصفوفة الوحدة عناصر قطرها الرئيسي 1 والباقي 0'],
+            archived: false
+          },
+          {
+            id: 'eco-1', subject: 'الاقتصاد', type: 'PDF',
+            title: 'مبادئ الاقتصاد - المحاضرة الأولى (المشكلة الاقتصادية والموارد)',
+            instructor: 'م.م سيف احمد نعيم', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-04', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'تعدد الحاجات وندرة الموارد وعناصر الإنتاج (العمل، الأرض، رأس المال، التنظيم).',
+            keyPoints: ['عوائد الإنتاج: الأجر، الإيجار، الفائدة، الربح'],
+            archived: false
+          },
+          {
+            id: 'eco-2', subject: 'الاقتصاد', type: 'PDF',
+            title: 'مبادئ الاقتصاد - المحاضرة الثانية (الطلب والمرونة)',
+            instructor: 'م.م سيف احمد نعيم', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-05', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'قانون الطلب، العوامل المحددة، وأنواع المرونة السعرية والدخلية والمتقاطعة.',
+            keyPoints: ['المرونة = التغير النسبي في الكمية / التغير النسبي في الثمن'],
+            archived: false
+          },
+          {
+            id: 'eco-3', subject: 'الاقتصاد', type: 'PDF',
+            title: 'مبادئ الاقتصاد - المحاضرة الثالثة (العرض والمرونة)',
+            instructor: 'م.م سيف احمد نعيم', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-06', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'قانون العرض، العوامل المؤثرة في العرض، ومرونة العرض.',
+            keyPoints: ['الإعانات والتكنولوجيا تزيد العرض، والضرائب تقلله'],
+            archived: false
+          },
+          {
+            id: 'eco-4', subject: 'الاقتصاد', type: 'PDF',
+            title: 'مبادئ الاقتصاد - المحاضرة الرابعة (الأسواق وتوازن المنشأة)',
+            instructor: 'م.م سيف احمد نعيم', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-07', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'أنواع الأسواق وتوازن المنشأة في المنافسة الكاملة (MC = MR = P).',
+            keyPoints: ['توازن المنشأة عند MC = MR = P في الجزء الصاعد'],
+            archived: false
+          },
+          {
+            id: 'mgt-1', subject: 'مبادئ الإدارة', type: 'ملزمة',
+            title: 'إدارة الأعمال - الفصل الأول (طبيعة الإدارة ومهام المدير)',
+            instructor: 'هيئة التدريس', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-08', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'الوظائف الأربع، المهارات الخمس، الأدوار العشرة، ومستويات الإدارة.',
+            keyPoints: ['التخطيط، التنظيم، القيادة، الرقابة'],
+            archived: false
+          },
+          {
+            id: 'mgt-2', subject: 'مبادئ الإدارة', type: 'ملزمة',
+            title: 'إدارة الأعمال - الفصل الثاني (تطور الفكر الإداري)',
+            instructor: 'هيئة التدريس', stage: 'المرحلة الأولى', semester: 'الكورس الأول',
+            date: '2026-12-09', url: '', pdfDataUrl: '', pdfName: '',
+            notes: 'الإدارة الإسلامية، الكلاسيكية، الإنسانية، والمنظومات المفتوحة ونظرية Z.',
+            keyPoints: ['المدخلات، العمليات، المخرجات، التغذية العكسية'],
+            archived: false
+          }
+        ],
+        announcements: [
+          'تنويه: حسابات الطلاب تعمل بصلاحية القراءة فقط، وإضافة/حذف محاضرات PDF والمواد بيد الأدمن (akalf49@gmail.com).',
+          'تم إدراج 9 محاضرات من ملفات PDF المرسلة مع دمج ملفي المحاسبة الأولى المتكررين.'
+        ],
+        chat: [{ room: 'عام', sender: ADMIN_EMAIL, text: 'مرحباً بكم في منصة قسم المحاسبة.', time: '09:00' }],
+        attendance: [{ student: 'أحمد حسن', subject: 'المحاسبة', status: 'حاضر', time: '2026-12-24 09:15' }],
+        activity: [{ user: 'نظام', role: 'system', action: 'تهيئة المنصة', device: 'Canvas', time: new Date().toLocaleString() }],
+        notes: {},
+        supabase: { url: '', key: '' }
+      };
+
+      const cloneDefault = () => JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          const users = Array.isArray(parsed.users) && parsed.users.length ? parsed.users : cloneDefault().users;
+          if (!users.some(u => (u.email || '').toLowerCase() === ADMIN_EMAIL)) {
+            users.unshift(cloneDefault().users[0]);
+          }
+          return {
+            ...cloneDefault(),
+            ...parsed,
+            users,
+            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
+            lectures: Array.isArray(parsed.lectures) && parsed.lectures.length ? parsed.lectures : cloneDefault().lectures,
+            supabase: { ...DEFAULT_STATE.supabase, ...(parsed.supabase || {}) }
+          };
+        } catch {
+          return cloneDefault();
+        }
+      }
+
+      let state = loadState();
+      let showArchived = false;
+      let pendingDeleteId = null;
+      let draftPdfDataUrl = '';
+      let draftPdfName = '';
+      let slideIndex = 0;
+      let slidePlaying = true;
+      let slideTimer = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { toast('تعذر حفظ الملف الكبير في التخزين المحلي، استخدم رابط PDF'); }
+      }
+
+      function toast(msg) {
+        const box = document.getElementById('toasts');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      function isAdmin() {
+        return Boolean(state.currentUser && state.currentUser.role === 'admin' && (state.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+      }
+
+      function showApp() {
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('platformShell').classList.remove('hidden');
+      }
+
+      function showLogin() {
+        document.getElementById('platformShell').classList.add('hidden');
+        document.getElementById('authGate').classList.remove('hidden');
+      }
+
+      function logActivity(action) {
+        const device = /Mobi|Android/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop';
+        state.activity.unshift({
+          user: state.currentUser ? state.currentUser.email : 'زائر',
+          role: state.currentUser ? state.currentUser.role : 'guest',
+          action,
+          device,
+          time: new Date().toLocaleString(state.lang === 'ar' ? 'ar-IQ' : 'en-US')
+        });
+        state.activity = state.activity.slice(0, 250);
+        saveState();
+      }
+
+      function authenticate(emailRaw, passwordRaw) {
+        const email = String(emailRaw || '').trim().toLowerCase();
+        const password = String(passwordRaw || '');
+        const user = state.users.find(u => String(u.email || '').trim().toLowerCase() === email);
+        if (!user) return { ok: false, reason: 'البريد الإلكتروني غير مسجل لدى الأدمن.' };
+        if (user.active === false) return { ok: false, reason: 'هذا الحساب موقوف من قبل الأدمن.' };
+        if (String(user.password || '') !== password) return { ok: false, reason: 'كلمة المرور غير صحيحة.' };
+        state.currentUser = {
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          stage: user.stage || 'قسم المحاسبة',
+          task: user.task || ''
+        };
+        saveState();
+        logActivity('تسجيل دخول ناجح');
+        renderAll();
+        return { ok: true };
+      }
+
+      function applyRoleGuards() {
+        const adminOk = isAdmin();
+        document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !adminOk));
+        document.querySelectorAll('.admin-only-btn').forEach(el => el.classList.toggle('hidden', !adminOk));
+        document.querySelectorAll('.admin-only-form').forEach(el => el.classList.toggle('hidden', !adminOk));
+
+        const activeBtn = document.querySelector('.nav-btn.active');
+        if (!adminOk && activeBtn && activeBtn.classList.contains('admin-only-nav')) {
+          switchSection('lectures');
+        }
+      }
+
+      function applyThemeAndLang() {
+        const isAr = state.lang === 'ar';
+        document.documentElement.lang = isAr ? 'ar' : 'en';
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+        document.documentElement.classList.toggle('dark', Boolean(state.dark));
+        document.getElementById('brandTitle').textContent = isAr
+          ? 'كلية الإدارة والاقتصاد • المحاسبة'
+          : 'College of Admin & Econ • Accounting';
+      }
+
+      function updateClock() {
+        const formatted = new Date().toLocaleString(state.lang === 'ar' ? 'ar-IQ' : 'en-US');
+        document.getElementById('clockDisplay').textContent = formatted;
+        const gateClock = document.getElementById('gateClock');
+        if (gateClock) gateClock.textContent = formatted;
+      }
+
+      function requestGPS() {
+        if (!navigator.geolocation) return (document.getElementById('gpsChip').textContent = '📍 غير مدعوم');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(2);
+            const lon = pos.coords.longitude.toFixed(2);
+            document.getElementById('gpsChip').textContent = `📍 ${lat}, ${lon}`;
+            logActivity(`تحديد الموقع GPS (${lat}, ${lon})`);
+          },
+          () => { document.getElementById('gpsChip').textContent = '📍 افتراضي'; },
+          { timeout: 6000 }
+        );
+      }
+
+      function initGateSlides() {
+        const slides = [...document.querySelectorAll('.auth-slide')];
+        const dotsWrap = document.getElementById('gateDots');
+        let idx = 0;
+        dotsWrap.innerHTML = '';
+        slides.forEach((_, i) => {
+          const d = document.createElement('button');
+          d.type = 'button'; d.className = 'dot' + (i === 0 ? ' active' : '');
+          d.onclick = () => show(i);
+          dotsWrap.appendChild(d);
+        });
+        const show = (i) => {
+          idx = (i + slides.length) % slides.length;
+          slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+          [...dotsWrap.children].forEach((d, k) => d.classList.toggle('active', k === idx));
+        };
+        document.getElementById('gatePrev').onclick = () => show(idx - 1);
+        document.getElementById('gateNext').onclick = () => show(idx + 1);
+        setInterval(() => { if (!document.getElementById('authGate').classList.contains('hidden')) show(idx + 1); }, 6500);
+      }
+
+      function initSlides() {
+        const slides = [...document.querySelectorAll('.hero-slide')];
+        const dotsWrap = document.getElementById('heroDots');
+        dotsWrap.innerHTML = '';
+        slides.forEach((_, i) => {
+          const d = document.createElement('button');
+          d.type = 'button'; d.className = 'dot' + (i === 0 ? ' active' : '');
+          d.onclick = () => showSlide(i);
+          dotsWrap.appendChild(d);
+        });
+        const showSlide = (i) => {
+          slideIndex = (i + slides.length) % slides.length;
+          slides.forEach((s, idx) => s.classList.toggle('active', idx === slideIndex));
+          [...dotsWrap.children].forEach((d, idx) => d.classList.toggle('active', idx === slideIndex));
+        };
+        document.getElementById('prevSlide').onclick = () => showSlide(slideIndex - 1);
+        document.getElementById('nextSlide').onclick = () => showSlide(slideIndex + 1);
+        document.getElementById('toggleSlide').onclick = (e) => {
+          slidePlaying = !slidePlaying;
+          e.currentTarget.textContent = slidePlaying ? '❚❚' : '▶';
+        };
+        if (slideTimer) clearInterval(slideTimer);
+        slideTimer = setInterval(() => { if (slidePlaying) showSlide(slideIndex + 1); }, 6000);
+      }
+
+      function renderAuth() {
+        const slot = document.getElementById('authHeaderSlot');
+        if (!state.currentUser) {
+          showLogin();
+          slot.innerHTML = '';
+          return;
+        }
+        showApp();
+        const u = state.users.find(x => x.email === state.currentUser.email);
+        document.getElementById('roleLabel').textContent = isAdmin() ? 'مدير النظام (Admin)'
+          : state.currentUser.role === 'lecturer' ? 'أستاذ / تدريسي' : 'طالب (قراءة فقط)';
+        document.getElementById('userEmailLabel').textContent = state.currentUser.email;
+        document.getElementById('userTaskLabel').textContent = (u && u.task) || 'صلاحية قراءة فقط';
+        slot.innerHTML = '<button id="logoutBtn" type="button" class="btn btn-danger">تسجيل خروج</button>';
+        document.getElementById('logoutBtn').onclick = () => {
+          logActivity('تسجيل خروج');
+          state.currentUser = null;
+          saveState();
+          renderAuth();
+          toast('تم تسجيل الخروج');
+        };
+        applyRoleGuards();
+      }
+
+      function syncSelects() {
+        const names = state.subjects.map(s => s.name);
+        const map = [
+          ['filterSubj', ['الكل', ...names]],
+          ['lecSubj', names],
+          ['chatRoom', ['عام', ...names]],
+          ['attSubj', names],
+          ['notesSubj', names]
+        ];
+        map.forEach(([id, list]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+          if (list.includes(prev)) el.value = prev;
+        });
+      }
+
+      function normalizePdfUrl(rawUrl) {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed) return '';
+        const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+        if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+        try {
+          const parsed = new URL(trimmed);
+          return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.toString() : '';
+        } catch {
+          return '';
+        }
+      }
+
+      function openLectureViewer(lecture) {
+        document.getElementById('viewerTitle').textContent = lecture.title;
+        document.getElementById('viewerMeta').textContent = `${lecture.subject} • ${lecture.instructor} • ${lecture.stage || 'المرحلة الأولى'}`;
+        document.getElementById('viewerSummary').textContent = lecture.notes || 'لا يوجد ملخص نصي.';
+        const ul = document.getElementById('viewerPoints');
+        ul.innerHTML = (lecture.keyPoints || []).map(p => `<li>${p}</li>`).join('');
+
+        const source = lecture.pdfDataUrl || normalizePdfUrl(lecture.url);
+        const frameWrap = document.getElementById('viewerFrameWrap');
+        const iframe = document.getElementById('viewerIframe');
+        const newTab = document.getElementById('viewerNewTab');
+        const status = document.getElementById('viewerStatus');
+
+        if (!source) {
+          frameWrap.style.display = 'none';
+          newTab.removeAttribute('href');
+          status.className = 'badge badge-warn';
+          status.textContent = 'لا يوجد ملف PDF مرفق لهذه المحاضرة؛ يتم عرض النص البديل المعتمد.';
+        } else {
+          frameWrap.style.display = 'block';
+          iframe.src = source;
+          newTab.href = source;
+          status.className = 'badge';
+          status.textContent = lecture.pdfDataUrl ? `تم تحميل الملف المحلي: ${lecture.pdfName || 'PDF'}` : 'تم تحميل رابط PDF في العارض المدمج';
+        }
+        document.getElementById('viewerPrintBtn').onclick = () => window.print();
+        document.getElementById('viewerModal').classList.remove('hidden');
+      }
+
+      function renderLectures() {
+        const q = document.getElementById('searchLec').value.trim().toLowerCase();
+        const subj = document.getElementById('filterSubj').value;
+        const type = document.getElementById('filterType').value;
+        const adminOk = isAdmin();
+
+        const filtered = state.lectures.filter(l => {
+          if (Boolean(l.archived) !== showArchived) return false;
+          if (subj && subj !== 'الكل' && l.subject !== subj) return false;
+          if (type && type !== 'الكل' && l.type !== type) return false;
+          if (q && !(l.title + ' ' + l.instructor + ' ' + l.subject).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const grid = document.getElementById('lecturesGrid');
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="muted">لا توجد محاضرات مطابقة.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(l => {
+          const wa = encodeURIComponent(`محاضرة: ${l.title} (${l.subject})`);
+          const hasPdf = Boolean(l.pdfDataUrl || normalizePdfUrl(l.url));
+          return `
+            <article class="card" style="padding:14px;">
+              <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+                <span class="badge">${l.subject}</span>
+                <span class="chip">${hasPdf ? 'PDF مرفق' : l.type}</span>
+              </div>
+              <h3 style="margin:0 0 6px; font-size:15px;">${l.title}</h3>
+              <div class="muted" style="margin-bottom:8px;">${l.notes || ''}</div>
+              <div class="muted" style="margin-bottom:10px;">${l.instructor} • ${l.date}</div>
+              <div class="row">
+                <button type="button" class="btn btn-navy" onclick="window.__openLec('${l.id}')">فتح / عرض</button>
+                <a class="btn btn-primary" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">واتساب</a>
+                ${adminOk ? `<button type="button" class="btn btn-warn" onclick="window.__archLec('${l.id}')">${l.archived ? 'استعادة' : 'أرشفة'}</button>` : ''}
+                ${adminOk ? `<button type="button" class="btn btn-danger" onclick="window.__askDelLec('${l.id}')">حذف</button>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      window.__openLec = (id) => {
+        const l = state.lectures.find(x => x.id === id);
+        if (l) openLectureViewer(l);
+      };
+
+      window.__archLec = (id) => {
+        if (!isAdmin()) return toast('الأدمن فقط');
+        const l = state.lectures.find(x => x.id === id);
+        if (!l) return;
+        l.archived = !l.archived;
+        logActivity((l.archived ? 'أرشفة ' : 'استعادة ') + l.title);
+        saveState();
+        renderLectures();
+      };
+
+      window.__askDelLec = (id) => {
+        if (!isAdmin()) return toast('حذف المحاضرات للأدمن فقط');
+        const l = state.lectures.find(x => x.id === id);
+        if (!l) return;
+        pendingDeleteId = id;
+        document.getElementById('deleteLecText').textContent = `هل أنت متأكد من حذف المحاضرة: "${l.title}"؟`;
+        document.getElementById('deleteLecModal').classList.remove('hidden');
+      };
+
+      function renderSubjects() {
+        document.getElementById('subjectsGrid').innerHTML = state.subjects.map(s => {
+          const cnt = state.lectures.filter(l => l.subject === s.name).length;
+          return `<div class="card" style="padding:14px;"><span class="badge">${s.code}</span><strong style="display:block; margin-top:6px;">${s.name}</strong><div class="muted">${cnt} محاضرة</div></div>`;
+        }).join('');
+      }
+
+      function renderNewSubjects() {
+        if (!isAdmin()) return;
+        document.getElementById('newSubjectsBody').innerHTML = state.newSubjectsLog.map((s, i) => `
+          <tr>
+            <td><span class="badge">${s.code}</span></td>
+            <td>${s.name}</td>
+            <td><span class="badge ${s.status === 'قيد المراجعة' ? 'badge-warn' : ''}">${s.status}</span></td>
+            <td class="muted">${s.by}</td>
+            <td class="muted">${s.at}</td>
+            <td class="row">
+              ${s.status === 'قيد المراجعة' ? `<button class="btn btn-primary" onclick="window.__approveSubj(${i})">اعتماد</button>` : ''}
+              <button class="btn btn-danger" onclick="window.__delSubjLog(${i})">إزالة</button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" class="muted">لا توجد مواد جديدة.</td></tr>';
+      }
+
+      window.__approveSubj = (i) => {
+        if (!isAdmin()) return;
+        state.newSubjectsLog[i].status = 'معتمد';
+        logActivity('اعتماد مادة ' + state.newSubjectsLog[i].name);
+        saveState();
+        renderNewSubjects();
+      };
+
+      window.__delSubjLog = (i) => {
+        if (!isAdmin()) return;
+        const item = state.newSubjectsLog[i];
+        state.newSubjectsLog.splice(i, 1);
+        logActivity('إزالة سجل مادة ' + item.name);
+        saveState();
+        renderNewSubjects();
+      };
+
+      function renderChat() {
+        const room = document.getElementById('chatRoom').value || 'عام';
+        const msgs = state.chat.filter(m => m.room === room);
+        document.getElementById('chatBox').innerHTML = msgs.map(m => `
+          <div style="padding:8px 10px; border-bottom:1px solid var(--border);">
+            <div class="muted"><strong>${m.sender}</strong> • ${m.time}</div>
+            <div>${m.text}</div>
+          </div>
+        `).join('') || '<div class="muted">لا توجد رسائل بعد.</div>';
+      }
+
+      function renderAttendance() {
+        document.getElementById('attBody').innerHTML = state.attendance.map(a => `
+          <tr><td>${a.student}</td><td>${a.subject}</td><td><span class="badge ${a.status === 'غائب' ? 'badge-danger' : ''}">${a.status}</span></td><td class="muted">${a.time}</td></tr>
+        `).join('');
+      }
+
+      const QUIZZES = [
+        { q: 'أي من الفروض المحاسبية يفترض استمرار المنشأة وعدم تصفيتها؟', opts: ['الاستمرارية', 'الدورية', 'القياس النقدي'], ans: 0 },
+        { q: 'وفق قانون العرض، العلاقة بين السعر والكمية المعروضة هي:', opts: ['طردية', 'عكسية', 'منعدمة'], ans: 0 },
+        { q: 'مصفوفة الوحدة I_3 هي مصفوفة مربعة عناصر قطرها الرئيسي:', opts: ['واحد صحيح', 'أصفار', 'سوالب'], ans: 0 },
+        { q: 'صدر الإعلان العالمي لحقوق الإنسان في:', opts: ['10 ديسمبر 1948', '16 ديسمبر 1966', '20 نوفمبر 1989'], ans: 0 }
+      ];
+
+      function renderQuiz() {
+        document.getElementById('quizBox').innerHTML = QUIZZES.map((item, i) => `
+          <div class="card" style="padding:12px; background:var(--surface-2);">
+            <div style="font-weight:700; margin-bottom:6px;">${i + 1}. ${item.q}</div>
+            ${item.opts.map((o, idx) => `<label style="display:block; font-size:13px;"><input type="radio" name="qz${i}" value="${idx}" style="width:auto;" /> ${o}</label>`).join('')}
+          </div>
+        `).join('');
+      }
+
+      function renderTimetable() {
+        const rows = [
+          ['الأحد', 'المحاسبة (09:00) • الرياضيات (11:00)'],
+          ['الاثنين', 'الاقتصاد (10:00) • الإنكليزي (12:00)'],
+          ['الثلاثاء', 'حقوق الإنسان (09:30) • مبادئ الإدارة (11:30)']
+        ];
+        document.getElementById('timetableGrid').innerHTML = rows.map(([d, t]) => `<div class="card" style="padding:14px;"><strong>${d}</strong><div class="muted">${t}</div></div>`).join('');
+      }
+
+      function addGpaRow(name = '', score = '') {
+        const div = document.createElement('div');
+        div.className = 'row';
+        div.innerHTML = `<input class="grow gpa-name" type="text" value="${name}" placeholder="اسم المادة" /><input class="gpa-score" type="number" min="0" max="100" value="${score}" placeholder="الدرجة" style="width:110px;" />`;
+        document.getElementById('gpaList').appendChild(div);
+      }
+
+      const CARDS = [
+        { q: 'مبدأ المقابلة', a: 'مقابلة الإيرادات المتحققة خلال الفترة المالية بالمصاريف التي أدت إلى توليدها.' },
+        { q: 'توازن المنشأة في المنافسة الكاملة', a: 'يتحقق عند تساوي التكلفة الحدية مع الإيراد الحدي (MC = MR = P).' },
+        { q: 'القطر الرئيسي للمصفوفة', a: 'العناصر a_ij التي يتساوى فيها رقم الصف مع رقم العمود (i = j).' },
+        { q: 'قانون حمورابي', a: 'تشريع بابلي قديم (حوالي 1750 ق.م) يضم 282 مادة.' }
+      ];
+      let cardIdx = 0, cardFlip = false;
+      function renderCard() {
+        document.getElementById('cardKind').textContent = cardFlip ? 'الإجابة' : 'السؤال';
+        document.getElementById('cardText').textContent = cardFlip ? CARDS[cardIdx].a : CARDS[cardIdx].q;
+      }
+
+      function renderLeaders() {
+        const leaders = [['مريم حسن', 980], ['علي حسين', 920], ['نور الهدى', 875]];
+        document.getElementById('leadersBox').innerHTML = leaders.map(([n, p], i) => `<div class="card" style="padding:14px;"><strong>#${i + 1} ${n}</strong><div class="badge" style="margin-top:6px;">${p} نقطة</div></div>`).join('');
+      }
+
+      let pomoSec = 1500, pomoTimer = null, pomoStudy = true;
+      function renderPomo() {
+        const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+        const s = String(pomoSec % 60).padStart(2, '0');
+        document.getElementById('pomoClock').textContent = `${m}:${s}`;
+        document.getElementById('pomoMode').textContent = pomoStudy ? 'جلسة دراسة' : 'استراحة قصيرة';
+      }
+
+      function renderNotes() {
+        const subj = document.getElementById('notesSubj').value || 'المحاسبة';
+        document.getElementById('notesArea').value = state.notes[subj] || '';
+      }
+
+      function renderReports() {
+        if (!isAdmin()) return;
+        document.getElementById('reportsBody').innerHTML = state.activity.map(a => `
+          <tr><td>${a.user}</td><td>${a.role}</td><td>${a.action}</td><td>${a.device || 'Web'}</td><td class="muted">${a.time}</td></tr>
+        `).join('');
+      }
+
+      function renderAdmin() {
+        if (!isAdmin()) return;
+        document.getElementById('usersList').innerHTML = state.users.map(u => `
+          <div class="card" style="padding:10px;">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <strong>${u.email}</strong> <span class="badge">${u.role}</span>
+                ${u.active === false ? '<span class="badge badge-danger">موقوف</span>' : ''}
+                <div class="muted">المهمة: ${u.task || 'قراءة فقط'}</div>
+              </div>
+              ${u.email !== ADMIN_EMAIL ? `
+                <div class="row">
+                  <button class="btn btn-warn" onclick="window.__toggleUser('${u.email}')">${u.active === false ? 'تفعيل' : 'تعليق'}</button>
+                  <button class="btn btn-danger" onclick="window.__delUser('${u.email}')">إزالة</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('recoveryList').innerHTML = state.recoveryRequests.length
+          ? state.recoveryRequests.map((r, i) => `
+            <div class="row" style="justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:6px;">
+              <div><strong>${r.email}</strong> <span class="muted">${r.at}</span></div>
+              <div class="row">
+                <button class="btn btn-primary" onclick="window.__approveRec(${i})">موافقة</button>
+                <button class="btn btn-danger" onclick="window.__rejectRec(${i})">رفض</button>
+              </div>
+            </div>
+          `).join('')
+          : '<div class="muted">لا توجد طلبات استعادة.</div>';
+      }
+
+      window.__toggleUser = (email) => {
+        if (!isAdmin() || email === ADMIN_EMAIL) return;
+        const u = state.users.find(x => x.email === email);
+        if (!u) return;
+        u.active = u.active === false;
+        logActivity((u.active ? 'تفعيل ' : 'تعليق ') + email);
+        saveState();
+        renderAdmin();
+      };
+
+      window.__delUser = (email) => {
+        if (!isAdmin() || email === ADMIN_EMAIL) return;
+        state.users = state.users.filter(x => x.email !== email);
+        logActivity('إزالة حساب ' + email);
+        saveState();
+        renderAdmin();
+        toast('تمت إزالة الحساب');
+      };
+
+      window.__approveRec = (i) => {
+        if (!isAdmin()) return;
+        const r = state.recoveryRequests[i];
+        const u = state.users.find(x => x.email === r.email);
+        if (u) u.password = r.newPass;
+        state.recoveryRequests.splice(i, 1);
+        logActivity('اعتماد كلمة السر لـ ' + r.email);
+        saveState();
+        renderAdmin();
+        toast('تم تحديث كلمة السر');
+      };
+
+      window.__rejectRec = (i) => {
+        if (!isAdmin()) return;
+        state.recoveryRequests.splice(i, 1);
+        saveState();
+        renderAdmin();
+      };
+
+      function switchSection(sec) {
+        if ((sec === 'admin' || sec === 'reports' || sec === 'new-subjects') && !isAdmin()) {
+          toast('هذا القسم مخصص للأدمن فقط');
+          sec = 'lectures';
+        }
+        document.querySelectorAll('.sec').forEach(s => s.classList.add('hidden'));
+        const target = document.getElementById('sec-' + sec);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+        document.getElementById('sidebar').classList.remove('open');
+        if (sec === 'reports') renderReports();
+        if (sec === 'admin') renderAdmin();
+        if (sec === 'new-subjects') renderNewSubjects();
+        if (sec === 'notes') renderNotes();
+      }
+
+      function drawQR() {
+        const canvas = document.getElementById('qrCanvas');
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        const text = location.href || 'https://econ-accounting.netlify.app';
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+        const cells = 21, cell = Math.floor((size - 24) / cells), offset = Math.floor((size - cells * cell) / 2);
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const finder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+            let dark = false;
+            if (finder) {
+              const lr = r < 7 ? r : r - (cells - 7);
+              const lc = c < 7 ? c : c - (cells - 7);
+              dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+            } else {
+              dark = (((hash >>> ((r * cells + c) % 24)) ^ (r * 31 + c * 17)) & 1) === 1;
+            }
+            if (dark) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+
+      function bindEvents() {
+        document.getElementById('drawerToggle').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+        document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => switchSection(btn.dataset.sec); });
+
+        const toggleTheme = () => { state.dark = !state.dark; saveState(); applyThemeAndLang(); };
+        const toggleLang = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); applyThemeAndLang(); };
+        document.getElementById('themeBtn').onclick = toggleTheme;
+        document.getElementById('gateThemeBtn').onclick = toggleTheme;
+        document.getElementById('langBtn').onclick = toggleLang;
+        document.getElementById('gateLangBtn').onclick = toggleLang;
+        document.getElementById('focusBtn').onclick = () => document.body.classList.toggle('focus-mode');
+        document.getElementById('qrBtn').onclick = () => { drawQR(); document.getElementById('qrModal').classList.remove('hidden'); };
+        document.getElementById('closeQr').onclick = () => document.getElementById('qrModal').classList.add('hidden');
+        document.getElementById('printBtn').onclick = () => { logActivity('طباعة الصفحة'); window.print(); };
+        document.getElementById('gpsBtn').onclick = requestGPS;
+
+        const openAddLec = () => {
+          if (!isAdmin()) return toast('إضافة محاضرات PDF للأدمن فقط');
+          draftPdfDataUrl = '';
+          draftPdfName = '';
+          document.getElementById('lecPdfFileName').textContent = 'لم يتم اختيار ملف محلي';
+          document.getElementById('lecModal').classList.remove('hidden');
+        };
+        document.getElementById('heroAddBtn').onclick = openAddLec;
+        document.getElementById('addLectureTopBtn').onclick = openAddLec;
+        document.getElementById('closeLec').onclick = () => document.getElementById('lecModal').classList.add('hidden');
+        document.getElementById('heroAdminBtn').onclick = () => switchSection('admin');
+        document.getElementById('cardFace').onclick = () => { cardFlip = !cardFlip; renderCard(); };
+
+        document.getElementById('closeViewer').onclick = () => {
+          document.getElementById('viewerIframe').src = '';
+          document.getElementById('viewerModal').classList.add('hidden');
+        };
+
+        document.getElementById('cancelDeleteLecBtn').onclick = () => {
+          pendingDeleteId = null;
+          document.getElementById('deleteLecModal').classList.add('hidden');
+        };
+
+        document.getElementById('confirmDeleteLecBtn').onclick = () => {
+          if (!isAdmin() || !pendingDeleteId) return;
+          const l = state.lectures.find(x => x.id === pendingDeleteId);
+          state.lectures = state.lectures.filter(x => x.id !== pendingDeleteId);
+          logActivity('حذف محاضرة: ' + (l ? l.title : pendingDeleteId));
+          saveState();
+          pendingDeleteId = null;
+          document.getElementById('deleteLecModal').classList.add('hidden');
+          renderLectures();
+          toast('تم حذف المحاضرة');
+        };
+
+        document.getElementById('lecPdfFile').onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          draftPdfName = f.name;
+          document.getElementById('lecPdfFileName').textContent = `الملف المحدد: ${f.name}`;
+          const reader = new FileReader();
+          reader.onload = () => { draftPdfDataUrl = String(reader.result || ''); };
+          reader.readAsDataURL(f);
+        };
+
+        const togglePass = (inputId, btnId) => {
+          const btn = document.getElementById(btnId);
+          const inp = document.getElementById(inputId);
+          btn.onclick = () => { inp.type = inp.type === 'password' ? 'text' : 'password'; };
+        };
+        togglePass('gatePass', 'gateTogglePass');
+        togglePass('gateResetPass', 'gateToggleResetPass');
+
+        document.getElementById('gateLoginForm').onsubmit = (e) => {
+          e.preventDefault();
+          const msgEl = document.getElementById('gateMsg');
+          const res = authenticate(document.getElementById('gateEmail').value, document.getElementById('gatePass').value);
+          if (!res.ok) {
+            msgEl.style.color = 'var(--danger)';
+            msgEl.textContent = res.reason;
+            toast(res.reason);
+            return;
+          }
+          msgEl.style.color = 'var(--accent-dark)';
+          msgEl.textContent = 'تم الدخول بنجاح';
+          toast('مرحباً بك في منصة قسم المحاسبة');
+        };
+
+        document.getElementById('gateResetLocalBtn').onclick = () => {
+          try { localStorage.removeItem(STORAGE_KEY); } catch {}
+          state = cloneDefault();
+          saveState();
+          document.getElementById('gateMsg').style.color = 'var(--accent-dark)';
+          document.getElementById('gateMsg').textContent = 'تمت إعادة ضبط الجلسة المحلية دون إعادة تحميل.';
+          renderAll();
+          toast('Reset Local Session complete');
+        };
+
+        document.getElementById('gateResetForm').onsubmit = (e) => {
+          e.preventDefault();
+          const email = document.getElementById('gateResetEmail').value.trim().toLowerCase();
+          const newPass = document.getElementById('gateResetPass').value;
+          state.recoveryRequests.unshift({ email, newPass, at: new Date().toLocaleString() });
+          logActivity('طلب استعادة كلمة سر لـ ' + email);
+          saveState();
+          e.target.reset();
+          toast('تم إرسال طلب الاستعادة للأدمن');
+        };
+
+        document.getElementById('userForm').onsubmit = (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return toast('الأدمن فقط');
+          const name = document.getElementById('uName').value.trim();
+          const email = document.getElementById('uEmail').value.trim().toLowerCase();
+          const password = document.getElementById('uPass').value;
+          const role = document.getElementById('uRole').value;
+          const stage = document.getElementById('uStage').value.trim() || 'قسم المحاسبة';
+          const task = document.getElementById('uTask').value.trim() || (role === 'student_readonly' ? 'قراءة فقط' : 'مهام أكاديمية');
+          const isStudent = role === 'student_readonly';
+          const perms = {
+            read: true,
+            attendance: isStudent ? false : document.getElementById('pAtt').checked,
+            chat: isStudent ? true : document.getElementById('pChat').checked,
+            announcements: isStudent ? false : document.getElementById('pAnn').checked
+          };
+          const rec = { name, email, password, role, stage, active: true, task, perms };
+          const idx = state.users.findIndex(x => x.email === email);
+          if (idx >= 0) state.users[idx] = rec;
+          else state.users.push(rec);
+          logActivity(`حفظ حساب ${email} (${role})`);
+          saveState();
+          renderAdmin();
+          e.target.reset();
+          toast('تم حفظ الحساب والصلاحيات');
+        };
+
+        document.getElementById('adminPassForm').onsubmit = (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return toast('الأدمن فقط');
+          const adminUser = state.users.find(u => u.email === ADMIN_EMAIL);
+          if (adminUser) {
+            adminUser.password = document.getElementById('newAdminPass').value;
+            logActivity('تحديث كلمة مرور الأدمن الرئيسي');
+            saveState();
+            e.target.reset();
+            toast('تم تحديث كلمة مرور الأدمن');
+          }
+        };
+
+        document.getElementById('lecForm').onsubmit = (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return toast('إضافة محاضرات PDF للأدمن فقط');
+          const title = document.getElementById('lecTitle').value.trim();
+          const pointsRaw = document.getElementById('lecPoints').value.trim();
+          state.lectures.unshift({
+            id: 'l-' + Date.now(),
+            subject: document.getElementById('lecSubj').value,
+            type: document.getElementById('lecType').value,
+            title,
+            instructor: document.getElementById('lecInst').value.trim(),
+            stage: document.getElementById('lecStage').value.trim() || 'المرحلة الأولى',
+            semester: document.getElementById('lecSemester').value.trim() || 'الكورس الأول',
+            date: new Date().toISOString().slice(0, 10),
+            url: document.getElementById('lecUrl').value.trim(),
+            pdfDataUrl: draftPdfDataUrl,
+            pdfName: draftPdfName,
+            notes: document.getElementById('lecNotes').value.trim(),
+            keyPoints: pointsRaw ? pointsRaw.split('،').join(',').split(',').map(s => s.trim()).filter(Boolean) : [],
+            archived: false
+          });
+          logActivity('إضافة محاضرة PDF: ' + title);
+          saveState();
+          document.getElementById('lecModal').classList.add('hidden');
+          renderLectures();
+          e.target.reset();
+          toast('تمت إضافة المحاضرة');
+        };
+
+        document.getElementById('addSubjectForm').onsubmit = (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return toast('إضافة المواد للأدمن فقط');
+          const name = document.getElementById('newSubjectInput').value.trim();
+          const code = (document.getElementById('newSubjectCode').value.trim() || name.slice(0, 3)).toUpperCase();
+          if (!name || state.subjects.some(s => s.name === name)) return toast('المادة موجودة مسبقاً');
+          state.subjects.push({ code, name });
+          state.newSubjectsLog.unshift({
+            code, name, status: 'قيد المراجعة', by: ADMIN_EMAIL, at: new Date().toLocaleDateString()
+          });
+          logActivity('إضافة مادة جديدة: ' + name);
+          saveState();
+          syncSelects();
+          renderSubjects();
+          renderNewSubjects();
+          e.target.reset();
+          toast('تمت إضافة المادة وتسجيلها في المواد الجديدة');
+        };
+
+        document.getElementById('autoArchiveBtn').onclick = () => {
+          if (!isAdmin()) return toast('الأدمن فقط');
+          const cutoff = Date.now() - 1000 * 60 * 60 * 24 * 21;
+          let count = 0;
+          state.lectures.forEach(l => { if (new Date(l.date).getTime() < cutoff && !l.archived) { l.archived = true; count++; } });
+          logActivity(`أتمتة أرشفة ${count} محاضرة`);
+          saveState();
+          renderLectures();
+          toast(`تمت أرشفة ${count} محاضرة`);
+        };
+
+        document.getElementById('toggleArchiveBtn').onclick = (e) => {
+          showArchived = !showArchived;
+          e.currentTarget.textContent = showArchived ? 'عرض النشطة' : 'عرض المؤرشفة';
+          renderLectures();
+        };
+
+        document.getElementById('searchLec').oninput = renderLectures;
+        document.getElementById('filterSubj').onchange = renderLectures;
+        document.getElementById('filterType').onchange = renderLectures;
+        document.getElementById('chatRoom').onchange = renderChat;
+        document.getElementById('notesSubj').onchange = renderNotes;
+
+        document.getElementById('chatForm').onsubmit = (e) => {
+          e.preventDefault();
+          const text = document.getElementById('chatInput').value.trim();
+          if (!text) return;
+          state.chat.push({
+            room: document.getElementById('chatRoom').value || 'عام',
+            sender: state.currentUser ? state.currentUser.email : 'زائر',
+            text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          logActivity('إرسال رسالة دردشة');
+          saveState();
+          renderChat();
+          e.target.reset();
+        };
+
+        document.getElementById('attForm').onsubmit = (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return toast('الأدمن فقط');
+          state.attendance.unshift({
+            student: document.getElementById('attStudent').value.trim(),
+            subject: document.getElementById('attSubj').value,
+            status: document.getElementById('attStatus').value,
+            time: new Date().toLocaleString()
+          });
+          logActivity('تسجيل حضور/غياب');
+          saveState();
+          renderAttendance();
+          e.target.reset();
+        };
+
+        document.getElementById('gradeQuizBtn').onclick = () => {
+          let score = 0;
+          QUIZZES.forEach((item, i) => {
+            const sel = document.querySelector(`input[name="qz${i}"]:checked`);
+            if (sel && Number(sel.value) === item.ans) score++;
+          });
+          document.getElementById('quizResult').textContent = `النتيجة: ${score} / ${QUIZZES.length}`;
+          logActivity(`حل اختبار (${score}/${QUIZZES.length})`);
+        };
+
+        document.getElementById('addGpaBtn').onclick = () => addGpaRow();
+        document.getElementById('calcGpaBtn').onclick = () => {
+          const vals = [...document.querySelectorAll('.gpa-score')].map(i => Number(i.value)).filter(n => !Number.isNaN(n) && n > 0);
+          if (!vals.length) return;
+          document.getElementById('gpaResult').textContent = `المعدل: ${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)}%`;
+        };
+
+        document.getElementById('flipCardBtn').onclick = () => { cardFlip = !cardFlip; renderCard(); };
+        document.getElementById('nextCardBtn').onclick = () => { cardIdx = (cardIdx + 1) % CARDS.length; cardFlip = false; renderCard(); };
+
+        document.getElementById('pomoStart').onclick = () => {
+          if (pomoTimer) return;
+          pomoTimer = setInterval(() => {
+            if (pomoSec > 0) { pomoSec--; renderPomo(); }
+            else { pomoStudy = !pomoStudy; pomoSec = (pomoStudy ? 25 : 5) * 60; renderPomo(); toast('انتهت الجلسة'); }
+          }, 1000);
+        };
+        document.getElementById('pomoPause').onclick = () => { clearInterval(pomoTimer); pomoTimer = null; };
+        document.getElementById('pomoReset').onclick = () => { clearInterval(pomoTimer); pomoTimer = null; pomoStudy = true; pomoSec = 1500; renderPomo(); };
+
+        document.getElementById('notesArea').oninput = (e) => {
+          state.notes[document.getElementById('notesSubj').value || 'المحاسبة'] = e.target.value;
+          saveState();
+        };
+
+        document.getElementById('aiForm').onsubmit = (e) => {
+          e.preventDefault();
+          const q = document.getElementById('aiInput').value.trim();
+          if (!q) return;
+          let ans = 'راجع الفروض والمبادئ المحاسبية، قوانين العرض والطلب، والمصفوفات في تبويب المحاضرات.';
+          if (q.includes('محاسب') || q.includes('مقابل')) ans = 'مبدأ المقابلة يطابق إيرادات الفترة بمصاريفها، والفروض الأربعة هي: الوحدة الاقتصادية، الاستمرارية، الدورية، والقياس النقدي.';
+          if (q.includes('عرض') || q.includes('طلب')) ans = 'قانون الطلب علاقة عكسية، وقانون العرض علاقة طردية، وتوازن المنشأة في المنافسة الكاملة عند MC = MR = P.';
+          if (q.includes('مصفوف')) ans = 'سعة المصفوفة = الصفوف × الأعمدة، ومصفوفة الوحدة عناصر قطرها الرئيسي 1 والباقي 0.';
+          if (q.includes('حقوق')) ans = 'الشرعة الدولية تشمل الإعلان العالمي (1948) والعهدين الدوليين (1966)، والدستور العراقي (2005) ينظم الحقوق والحريات.';
+          const box = document.getElementById('aiBox');
+          box.innerHTML += `<div style="margin-bottom:6px;"><strong>أنت:</strong> ${q}</div><div style="margin-bottom:10px; color:var(--accent-dark);"><strong>AI:</strong> ${ans}</div>`;
+          e.target.reset();
+        };
+
+        document.getElementById('annForm').onsubmit = (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return toast('الأدمن فقط');
+          state.announcements.unshift(document.getElementById('annInput').value.trim());
+          logActivity('نشر إعلان');
+          saveState();
+          document.getElementById('tickerTrack').textContent = state.announcements.map(a => '📢 ' + a).join('   •   ');
+          e.target.reset();
+          toast('تم النشر');
+        };
+
+        document.getElementById('sbModalBtn').onclick = () => {
+          document.getElementById('sbUrlInput').value = state.supabase.url || '';
+          document.getElementById('sbKeyInput').value = state.supabase.key || '';
+          document.getElementById('sbModal').classList.remove('hidden');
+        };
+        document.getElementById('closeSbModal').onclick = () => document.getElementById('sbModal').classList.add('hidden');
+        document.getElementById('saveSbModalBtn').onclick = () => {
+          if (!isAdmin()) return toast('الأدمن فقط');
+          state.supabase = {
+            url: document.getElementById('sbUrlInput').value.trim(),
+            key: document.getElementById('sbKeyInput').value.trim()
+          };
+          saveState();
+          toast('تم حفظ إعدادات Supabase');
+        };
+        document.getElementById('copySqlBtn').onclick = () => {
+          const sql = document.getElementById('sqlPreview').textContent;
+          const ta = document.createElement('textarea');
+          ta.value = sql;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          toast('تم نسخ SQL Schema');
+        };
+
+        document.getElementById('exportBtn').onclick = () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'accounting-platform-backup.json';
+          a.click();
+        };
+
+        document.getElementById('importInput').onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result));
+              state = { ...cloneDefault(), ...parsed };
+              saveState();
+              renderAll();
+              toast('تم استيراد النسخة الاحتياطية');
+            } catch { toast('ملف JSON غير صالح'); }
+          };
+          r.readAsText(f);
+        };
+      }
+
+      function renderAll() {
+        applyThemeAndLang();
+        syncSelects();
+        document.getElementById('tickerTrack').textContent = state.announcements.map(a => '📢 ' + a).join('   •   ');
+        renderAuth();
+        renderLectures();
+        renderSubjects();
+        renderNewSubjects();
+        renderChat();
+        renderAttendance();
+        renderQuiz();
+        renderTimetable();
+        renderCard();
+        renderLeaders();
+        renderPomo();
+        renderNotes();
+        renderReports();
+        renderAdmin();
+      }
+
+      initSlides();
+      initGateSlides();
+      bindEvents();
+      addGpaRow('المحاسبة', '88');
+      addGpaRow('الاقتصاد', '84');
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
