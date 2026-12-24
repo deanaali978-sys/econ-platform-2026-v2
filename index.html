@@ -2135,5 +2135,98 @@ create table if not exists public.lectures (
       renderAll();
     })();
   </script>
+  <script>
+const MAX_IMG_BYTES = 2 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/jpg"];
+
+function setMediaStatus(msg, isError = false) {
+  const el = document.getElementById("adminMediaStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isError ? "#dc2626" : "#0f766e";
+}
+
+function applyImageToUI(target, url) {
+  if (target === "profile") {
+    const prev = document.getElementById("profileImgPreview");
+    if (prev) { prev.src = url; prev.style.display = "block"; }
+    document.querySelectorAll("[data-avatar-img], .user-avatar").forEach((img) => {
+      if (img.tagName === "IMG") img.src = url;
+    });
+  }
+
+  if (target === "subject") {
+    const prev = document.getElementById("subjectImgPreview");
+    if (prev) { prev.src = url; prev.style.display = "block"; }
+    const hiddenInput = document.getElementById("subjectCoverUrl");
+    if (hiddenInput) hiddenInput.value = url;
+  }
+
+  if (target === "auth-bg") {
+    const prev = document.getElementById("authBgPreview");
+    if (prev) { prev.src = url; prev.style.display = "block"; }
+    const gate = document.getElementById("authGate");
+    if (gate) {
+      gate.style.backgroundImage = `linear-gradient(rgba(6,22,46,.78), rgba(12,39,77,.84)), url("${url}")`;
+      gate.style.backgroundSize = "cover";
+      gate.style.backgroundPosition = "center";
+    }
+  }
+}
+
+async function handleAdminImageUpload(file, target) {
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    throw new Error("يُسمح فقط بملفات JPG أو JPEG.");
+  }
+  if (file.size > MAX_IMG_BYTES) {
+    throw new Error("حجم الصورة يجب أن يكون أقل من 2 MB.");
+  }
+
+  const localPreview = URL.createObjectURL(file);
+  applyImageToUI(target, localPreview);
+
+  if (!window.supabaseClient) {
+    const cache = JSON.parse(localStorage.getItem("admin_temp_images") || "{}");
+    cache[target] = localPreview;
+    localStorage.setItem("admin_temp_images", JSON.stringify(cache));
+    setMediaStatus("تمت المعاينة محلياً (اربط Supabase لحفظ دائم عبر الأجهزة).");
+    return localPreview;
+  }
+
+  const ext = file.name.split(".").pop().toLowerCase() === "jpeg" ? "jpeg" : "jpg";
+  const filePath = `${target}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error: uploadError } = await window.supabaseClient.storage
+    .from("platform-images")
+    .upload(filePath, file, { contentType: "image/jpeg", upsert: true });
+
+  if (uploadError) throw uploadError;
+
+  const { data } = window.supabaseClient.storage
+    .from("platform-images")
+    .getPublicUrl(filePath);
+
+  const publicUrl = data.publicUrl;
+  applyImageToUI(target, publicUrl);
+  setMediaStatus("تم رفع الصورة وحفظ رابطها بنجاح.");
+  return publicUrl;
+}
+
+document.querySelectorAll('#adminMediaPanel input[type="file"]').forEach((input) => {
+  input.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    const target = e.target.dataset.target;
+    if (!file || !target) return;
+
+    try {
+      setMediaStatus("جاري رفع الصورة...");
+      const url = await handleAdminImageUpload(file, target);
+      console.log("Saved URL:", target, url);
+    } catch (err) {
+      setMediaStatus(err.message || "فشل رفع الصورة.", true);
+    }
+  });
+});
+</script>
 </body>
 </html>
