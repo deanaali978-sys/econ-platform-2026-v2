@@ -2228,5 +2228,29 @@ document.querySelectorAll('#adminMediaPanel input[type="file"]').forEach((input)
   });
 });
 </script>
+  <div id="adminMediaPanel" class="card sec" style="padding:16px;display:grid;gap:14px;margin-top:16px;">
+  <h3 style="margin:0;">إدارة صور المنصة (JPG / JPEG)</h3>
+
+  <div style="display:grid;gap:6px;">
+    <label for="profileImgInput">صورة البروفايل (الأدمن / الحساب)</label>
+    <input id="profileImgInput" type="file" accept="image/jpeg,image/jpg" data-target="profile" />
+    <img id="profileImgPreview" alt="معاينة البروفايل" style="width:96px;height:96px;object-fit:cover;border-radius:12px;display:none;" />
+  </div>
+
+  <div style="display:grid;gap:6px;">
+    <label for="subjectImgInput">صورة المادة الدراسية</label>
+    <input id="subjectImgInput" type="file" accept="image/jpeg,image/jpg" data-target="subject" />
+    <img id="subjectImgPreview" alt="معاينة المادة" style="width:180px;height:110px;object-fit:cover;border-radius:12px;display:none;" />
+    <input type="hidden" id="subjectCoverUrl" />
+  </div>
+
+  <div style="display:grid;gap:6px;">
+    <label for="authBgInput">خلفية واجهة الدخول (#authGate)</label>
+    <input id="authBgInput" type="file" accept="image/jpeg,image/jpg" data-target="auth-bg" />
+    <img id="authBgPreview" alt="معاينة واجهة الدخول" style="width:220px;height:110px;object-fit:cover;border-radius:12px;display:none;" />
+  </div>
+
+  <small id="adminMediaStatus" style="opacity:.8;"></small>
+</div>
 </body>
 </html>
