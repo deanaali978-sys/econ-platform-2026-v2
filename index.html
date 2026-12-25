@@ -4,148 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة محاضرات كلية الإدارة والاقتصاد - قسم المحاسبة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
- /* ===== 1. عارض PDF المدمج ورسائل حالة Supabase ===== */
-.sb-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid #93c5fd;
-  background: #eff6ff;
-  color: #0f172a;
-  font-size: 13.5px;
-  margin-bottom: 12px;
-}
-.sb-status.is-success {
-  background: #e0f2fe;
-  border-color: #0284c7;
-  color: #0c4a6e;
-}
-.sb-status.is-warn {
-  background: #fef9c3;
-  border-color: #eab308;
-  color: #713f12;
-}
-.sb-status.is-error {
-  background: #fee2e2;
-  border-color: #ef4444;
-  color: #7f1d1d;
-}
-.sb-status-badge {
-  font-weight: 800;
-  font-size: 11.5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
-  white-space: nowrap;
-}
-
-.pdf-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(7, 20, 43, 0.72);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 9999;
-}
-.pdf-modal-backdrop.is-open { display: flex; }
-
-.pdf-modal {
-  width: 100%;
-  max-width: 980px;
-  max-height: 92vh;
-  background: #f4f8fd;
-  border: 1px solid #93c5fd;
-  border-radius: 18px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
-}
-.pdf-modal-head {
-  background: linear-gradient(135deg, #07152e 0%, #143673 60%, #0284c7 100%);
-  color: #fff;
-  padding: 12px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-}
-.pdf-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.pdf-action-btn {
-  border: 1px solid rgba(186, 230, 253, 0.45);
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  padding: 6px 12px;
-  border-radius: 9px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.pdf-modal-body { padding: 14px; overflow: auto; flex: 1; }
-.pdf-frame-wrap {
-  height: 64vh;
-  min-height: 360px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid #cbd5e1;
-  background: #07142b;
-}
-.pdf-frame-wrap iframe { width: 100%; height: 100%; border: 0; }
-.pdf-fallback {
-  margin-top: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid #dbe4ef;
-  color: #0f172a;
-}
-    .plus-upload {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 1px dashed currentColor;
-  cursor: pointer;
-  font-size: 20px;
-  line-height: 1;
-  overflow: hidden;
-  vertical-align: middle;
-}
-.plus-upload input[type="file"] {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.plus-upload img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: none;
-}
-.plus-upload.has-img img {
-  display: block;
-}
-.plus-upload.has-img span {
-  opacity: 0;
-}
-    </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
+      --font-ar: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --legacy-navy-1: #06162e;
+      --legacy-navy-2: #0c274d;
+      --legacy-blue: #0b84e8;
+      --legacy-cream: #f5f2eb;
       --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-2: #f8fafc;
@@ -173,18 +44,80 @@
 
     * { box-sizing: border-box; }
 
+    body, button, input, select, textarea {
+      font-family: var(--font-ar) !important;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: "Inter", "Segoe UI", Tahoma, Arial, sans-serif;
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-x: hidden;
+    }
+
+    #clockDisplay, #gateClock, #pomoClock, .chip, table td, table th {
+      font-variant-numeric: tabular-nums;
     }
 
     .hidden { display: none !important; }
 
-    /* شريط الإعلانات */
+    #navProgress {
+      position: fixed;
+      top: 0;
+      inset-inline: 0;
+      height: 3px;
+      z-index: 120;
+      pointer-events: none;
+      background: transparent;
+    }
+    #navProgress > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981, #fbbf24);
+      transition: width 0.28s var(--ease-smooth), opacity 0.3s ease;
+      opacity: 0;
+    }
+    #navProgress.is-active > i {
+      opacity: 1;
+      width: 100%;
+    }
+
+    .plus-upload {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px dashed currentColor;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      overflow: hidden;
+      vertical-align: middle;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--legacy-navy-1);
+    }
+    .plus-upload input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .plus-upload img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .plus-upload.has-img img { display: block; }
+    .plus-upload.has-img span { opacity: 0; }
+
     .ticker {
       background: var(--primary);
       color: #fff;
@@ -210,7 +143,6 @@
       100% { transform: translateX(100%); }
     }
 
-    /* شريط علوي */
     .topbar {
       position: sticky;
       top: 0;
@@ -229,7 +161,7 @@
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; }
     .brand-badge {
       width: 38px; height: 38px; border-radius: 12px;
-      background: linear-gradient(135deg, #0f2942, #10b981);
+      background: linear-gradient(135deg, var(--legacy-navy-1), var(--accent));
       color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 14px;
     }
 
@@ -239,29 +171,33 @@
       padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
     }
 
-    button, input, select, textarea { font-family: inherit; color: var(--text); }
+    button, input, select, textarea { color: var(--text); }
 
     .btn {
       border: 1px solid var(--border); background: var(--surface-2); padding: 7px 12px;
       border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease; text-decoration: none;
+      transition: transform 0.16s var(--ease-smooth), opacity 0.16s ease; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .btn:hover { transform: translateY(-1px); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #042016; }
+    .btn-primary { background: linear-gradient(180deg, #1792f5 0%, var(--legacy-blue) 100%); border-color: var(--legacy-blue); color: #fff; }
     .btn-navy { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-warn { background: var(--warn); border-color: var(--warn); color: #1f1300; }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
-    /* معرض الصور القلابة العلمية */
     .hero {
       position: relative; min-height: 230px;
-      background: linear-gradient(125deg, #0b1f3a, #10375c 55%, #0b4f4a);
+      background-color: var(--legacy-navy-1);
+      background-image:
+        linear-gradient(90deg, rgba(6, 22, 46, 0.92) 0%, rgba(12, 39, 77, 0.82) 55%, rgba(6, 22, 46, 0.95) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%2338bdf8' fill-opacity='0.16'%3E%3Crect x='8' y='18' width='14' height='64' rx='2'/%3E%3Crect x='26' y='10' width='18' height='72' rx='2'/%3E%3Crect x='49' y='24' width='12' height='58' rx='2'/%3E%3Crect x='66' y='14' width='20' height='68' rx='2'/%3E%3Crect x='92' y='20' width='15' height='62' rx='2'/%3E%3Crect x='112' y='12' width='17' height='70' rx='2'/%3E%3Crect x='134' y='26' width='16' height='56' rx='2'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover, 160px 90px;
+      background-repeat: repeat-x;
       color: #fff; overflow: hidden; border-bottom: 1px solid var(--border);
     }
     .hero-slide { display: none; padding: 30px 24px 54px; max-width: 1480px; margin: 0 auto; position: relative; z-index: 2; }
-    .hero-slide.active { display: block; }
+    .hero-slide.active { display: block; animation: secEnter 0.35s var(--ease-smooth) both; }
     .hero-tag {
       display: inline-block; background: rgba(16, 185, 129, 0.2);
       border: 1px solid rgba(110, 231, 183, 0.45); color: #a7f3d0;
@@ -275,41 +211,71 @@
       display: flex; align-items: center; justify-content: space-between; max-width: 1480px; margin: 0 auto;
     }
     .dots { display: flex; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.4); cursor: pointer; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.4); cursor: pointer; transition: width 0.22s var(--ease-smooth); }
     .dot.active { background: #34d399; width: 24px; }
 
-    /* التخطيط العام */
     .layout {
       max-width: 1480px; margin: 0 auto; display: grid;
       grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; align-items: start;
     }
 
     .sidebar {
-      position: sticky; top: 72px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
+      position: sticky; top: 72px; background: var(--legacy-navy-2);
+      color: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
     }
 
     .user-box {
-      background: var(--surface-2); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 12px;
+    }
+    .user-avatar {
+      width: 42px; height: 42px; border-radius: 999px; object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.35); background: var(--legacy-navy-1);
     }
 
     .nav-list { display: flex; flex-direction: column; gap: 4px; }
     .nav-btn {
-      width: 100%; text-align: start; background: transparent; border: 0;
+      position: relative;
+      width: 100%; text-align: start; background: transparent; border: 0; color: #f8fafc;
       padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth), color 0.2s ease;
     }
-    .nav-btn:hover { background: var(--surface-2); }
-    .nav-btn.active { background: var(--primary); color: #fff; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); transform: translateX(-3px); }
+    html[dir="ltr"] .nav-btn:hover { transform: translateX(3px); }
+    .nav-btn.active { background: var(--legacy-blue); color: #fff; }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 18%;
+      bottom: 18%;
+      inset-inline-start: 4px;
+      width: 4px;
+      border-radius: 999px;
+      background: #34d399;
+    }
 
     .content { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .card {
-      background: var(--surface); border: 1px solid var(--border);
+      background: var(--legacy-cream); color: var(--text); border: 1px solid rgba(12, 39, 77, 0.16);
       border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
+      transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), border-color 0.22s ease;
     }
+    html.dark .card { background: var(--surface); color: var(--text); border-color: var(--border); }
+    #lecturesGrid .card:hover, #subjectsGrid .card:hover { transform: translateY(-3px); }
     .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .card-title { margin: 0; font-size: 18px; font-weight: 800; }
     .muted { color: var(--muted); font-size: 12px; }
+
+    .sec:not(.hidden) { animation: secEnter 0.34s var(--ease-smooth) both; }
+    @keyframes secEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .subject-cover {
+      width: 100%; height: 118px; object-fit: cover; border-radius: 10px;
+      margin-bottom: 8px; background: linear-gradient(135deg, #0b2240 0%, #193b66 100%);
+    }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
@@ -334,7 +300,6 @@
     .badge-warn { background: rgba(245, 158, 11, 0.18); color: #b45309; }
     .badge-danger { background: rgba(225, 29, 72, 0.16); color: #be123c; }
 
-    /* نوافذ منبثقة */
     .modal {
       position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.68);
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -342,10 +307,14 @@
     .modal-box {
       width: 100%; max-width: 620px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 20px; max-height: 92vh; overflow-y: auto;
+      animation: modalPop 0.24s var(--ease-smooth) both;
     }
     .modal-box.wide { max-width: 960px; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
 
-    /* إشعارات */
     .toasts { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 80; display: flex; flex-direction: column; gap: 8px; }
     .toast {
       background: #0f172a; color: #fff; border: 1px solid rgba(255,255,255,0.16);
@@ -355,14 +324,18 @@
     .focus-mode .no-focus { display: none !important; }
     .focus-mode .layout { grid-template-columns: 1fr; }
 
-    /* واجهة الدخول المنفصلة */
     .auth-gate {
       position: fixed; inset: 0; z-index: 100; display: grid;
       grid-template-columns: 1.15fr 0.85fr; background: #060e1f; color: #fff; overflow-y: auto;
     }
     .auth-visual {
       position: relative; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 34px; background: linear-gradient(145deg, #071b36 0%, #0d3a5c 55%, #084c47 100%); overflow: hidden;
+      padding: 34px;
+      background-color: var(--legacy-navy-1);
+      background-image:
+        radial-gradient(circle at 82% 18%, rgba(11, 132, 232, 0.34), transparent 46%),
+        linear-gradient(135deg, var(--legacy-navy-1) 0%, var(--legacy-navy-2) 100%);
+      overflow: hidden;
     }
     .auth-slide { display: none; position: relative; z-index: 2; max-width: 620px; margin-top: 24px; }
     .auth-slide.active { display: block; }
@@ -371,158 +344,42 @@
 
     .auth-panel { display: flex; align-items: center; justify-content: center; padding: 26px; background: var(--surface); color: var(--text); }
     .auth-card {
-      width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
+      width: 100%; max-width: 430px; background: var(--legacy-cream); color: var(--text);
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
     }
 
     .pass-wrap { position: relative; display: flex; align-items: center; }
     .pass-wrap input { padding-inline-end: 44px; }
     .pass-toggle { position: absolute; inset-inline-end: 8px; background: transparent; border: 0; cursor: pointer; font-size: 15px; padding: 4px 6px; }
 
+    .drawer-toggle { display: none; }
     @media (max-width: 960px) {
       .auth-gate { grid-template-columns: 1fr; }
       .auth-visual { min-height: 230px; padding: 20px; }
-    }
-
-    .drawer-toggle { display: none; }
-    @media (max-width: 960px) {
       .drawer-toggle { display: inline-flex; }
       .layout { grid-template-columns: 1fr; }
       .sidebar {
         position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 285px; z-index: 50;
-        border-radius: 0; transform: translateX(110%); transition: transform 0.2s ease; overflow-y: auto;
+        border-radius: 0; transform: translateX(110%); transition: transform 0.24s var(--ease-smooth); overflow-y: auto;
       }
       html[dir="ltr"] .sidebar { transform: translateX(-110%); }
       .sidebar.open { transform: translateX(0); }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
     @media print {
-      .no-print, .topbar, .ticker, .hero, .sidebar, .toasts, .modal, .auth-gate { display: none !important; }
+      .no-print, .topbar, .ticker, .hero, .sidebar, .toasts, .modal, .auth-gate, #navProgress { display: none !important; }
       .layout { display: block; padding: 0; }
       .card { box-shadow: none; border: 1px solid #cbd5e1; }
     }
-    /* === LEGACY VISUAL SKIN (COLORS + SVG BACKDROPS ONLY) === */
-:root {
-  --legacy-navy-1: #06162e;
-  --legacy-navy-2: #0c274d;
-  --legacy-blue: #0b84e8;
-  --legacy-cream: #f5f2eb;
-  --legacy-bg: #f4f6f9;
-  --legacy-ink: #0f172a;
-}
-
-/* خلفية واجهة الدخول: تدرج كحلي + رسم دفتر/قلم SVG مدمج كبديل آمن للصور */
-.login-hero,
-.auth-visual,
-[class*="login"] [class*="right"],
-[class*="auth"] [class*="banner"] {
-  background-color: var(--legacy-navy-1);
-  background-image:
-    radial-gradient(circle at 82% 18%, rgba(11, 132, 232, 0.34), transparent 46%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Cg fill='none' stroke='%2393c5fd' stroke-opacity='0.22' stroke-width='2'%3E%3Crect x='140' y='130' width='520' height='260' rx='14'/%3E%3Cline x1='400' y1='130' x2='400' y2='390'/%3E%3Cpath d='M185 195h170M185 235h150M185 275h165M445 195h170M445 235h140M445 275h160'/%3E%3Cpath d='M520 340l135-135 28 28-135 135-38 10z' fill='%230b84e8' fill-opacity='0.25'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(135deg, var(--legacy-navy-1) 0%, var(--legacy-navy-2) 100%);
-  background-size: cover, 88% auto, cover;
-  background-position: center, center bottom, center;
-  background-repeat: no-repeat;
-}
-
-/* بطاقة تسجيل الدخول والأزرار بنفس الهوية */
-.login-card,
-.auth-card {
-  background: var(--legacy-cream) !important;
-  color: var(--legacy-ink);
-  border-radius: 14px;
-  box-shadow: 0 16px 36px rgba(6, 22, 46, 0.25);
-}
-
-.login-card button[type="submit"],
-.auth-card .btn-primary,
-.login-submit {
-  background: linear-gradient(180deg, #1792f5 0%, var(--legacy-blue) 100%) !important;
-  color: #fff !important;
-  border: 0 !important;
-}
-
-/* بانر المكتبة الأكاديمية: إيحاء أرفف الكتب والعمق الكحلي */
-.library-banner,
-.lectures-hero,
-.hero-banner {
-  background-color: var(--legacy-navy-1);
-  background-image:
-    linear-gradient(90deg, rgba(6, 22, 46, 0.94) 0%, rgba(12, 39, 77, 0.84) 55%, rgba(6, 22, 46, 0.96) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%2338bdf8' fill-opacity='0.14'%3E%3Crect x='8' y='18' width='14' height='64' rx='2'/%3E%3Crect x='26' y='10' width='18' height='72' rx='2'/%3E%3Crect x='49' y='24' width='12' height='58' rx='2'/%3E%3Crect x='66' y='14' width='20' height='68' rx='2'/%3E%3Crect x='92' y='20' width='15' height='62' rx='2'/%3E%3Crect x='112' y='12' width='17' height='70' rx='2'/%3E%3Crect x='134' y='26' width='16' height='56' rx='2'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: cover, 160px 90px;
-  background-repeat: repeat-x;
-}
-
-/* رسوم بديلة أنيقة للصور المصغرة في بطاقات المحاضرات عند غياب الصورة */
-.lecture-card .thumb,
-.lecture-thumb,
-.card-cover {
-  background:
-    radial-gradient(circle at 85% 20%, rgba(11, 132, 232, 0.35), transparent 50%),
-    linear-gradient(135deg, #0b2240 0%, #193b66 100%);
-}
-    /* === MATCH ACTUAL PLATFORM CLASSES === */
-section.hero.no-focus,
-.hero {
-  background-color: var(--legacy-navy-1, #06162e) !important;
-  background-image:
-    linear-gradient(90deg, rgba(6, 22, 46, 0.92) 0%, rgba(12, 39, 77, 0.82) 55%, rgba(6, 22, 46, 0.95) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90' viewBox='0 0 160 90'%3E%3Cg fill='%2338bdf8' fill-opacity='0.16'%3E%3Crect x='8' y='18' width='14' height='64' rx='2'/%3E%3Crect x='26' y='10' width='18' height='72' rx='2'/%3E%3Crect x='49' y='24' width='12' height='58' rx='2'/%3E%3Crect x='66' y='14' width='20' height='68' rx='2'/%3E%3Crect x='92' y='20' width='15' height='62' rx='2'/%3E%3Crect x='112' y='12' width='17' height='70' rx='2'/%3E%3Crect x='134' y='26' width='16' height='56' rx='2'/%3E%3C/g%3E%3C/svg%3E") !important;
-  background-size: cover, 160px 90px !important;
-  background-repeat: repeat-x !important;
-}
-
-.layout .card,
-.sidebar .card,
-.content .card {
-  background: var(--legacy-cream, #f5f2eb) !important;
-  color: var(--legacy-ink, #0f172a) !important;
-  border-radius: 14px;
-  box-shadow: 0 14px 32px rgba(6, 22, 46, 0.14);
-}
-
-#lecturesGrid .thumb,
-#lecturesGrid .card-cover,
-.lecture-card .thumb {
-  background:
-    radial-gradient(circle at 85% 20%, rgba(11, 132, 232, 0.35), transparent 50%),
-    linear-gradient(135deg, #0b2240 0%, #193b66 100%) !important;
-}
-    /* === LEGACY VISUAL SKIN: #platformShell OVERRIDE === */
-#platformShell,
-#platformShell .layout,
-#platformShell .content,
-#platformShell section.card,
-#platformShell section.card.sec,
-#platformShell .card {
-  background: var(--legacy-cream, #f5f2eb) !important;
-  color: var(--legacy-ink, #0f172a) !important;
-  border-color: rgba(12, 39, 77, 0.16) !important;
-}
-
-#platformShell .sidebar,
-aside#sidebar.sidebar {
-  background: var(--legacy-navy-2, #0c274d) !important;
-  color: #f8fafc !important;
-}
-
-#platformShell .sidebar a,
-#platformShell .sidebar button,
-aside#sidebar.sidebar a,
-aside#sidebar.sidebar button {
-  color: #f8fafc !important;
-}
-
-#platformShell .card-head,
-#platformShell .card-head * {
-  color: inherit;
-}
   </style>
 </head>
 <body>
-  <!-- واجهة تسجيل الدخول المنفصلة -->
+  <div id="navProgress" aria-hidden="true"><i></i></div>
+
   <section id="authGate" class="auth-gate" aria-label="واجهة تسجيل الدخول">
     <div class="auth-visual">
       <svg class="hero-svg" viewBox="0 0 1200 400" preserveAspectRatio="none">
@@ -541,11 +398,11 @@ aside#sidebar.sidebar button {
         <div class="row">
           <button id="gateThemeBtn" type="button" class="btn">🌓</button>
           <button id="gateLangBtn" type="button" class="btn">🌐 EN/AR</button>
-          <label class="plus-upload" title="خلفية واجهة الدخول" style="background:rgba(255,255,255,.85);color:#0f172a;">
-  <span>+</span>
-  <img id="authBgPreview" alt="" />
-  <input id="authBgInput" type="file" accept="image/jpeg,image/jpg" data-target="auth-bg" />
-</label>
+          <label class="plus-upload" title="خلفية واجهة الدخول">
+            <span>+</span>
+            <img id="authBgPreview" alt="" />
+            <input id="authBgInput" type="file" accept="image/jpeg,image/jpg" data-target="auth-bg" />
+          </label>
         </div>
       </div>
 
@@ -616,7 +473,6 @@ aside#sidebar.sidebar button {
     </div>
   </section>
 
-  <!-- المنصة الرئيسية -->
   <div id="platformShell" class="hidden">
     <div class="ticker no-focus no-print">
       <div id="tickerTrack" class="ticker-track"></div>
@@ -647,8 +503,6 @@ aside#sidebar.sidebar button {
         <span id="authHeaderSlot"></span>
       </div>
     </header>
-
-    <!-- معرض الصور القلابة العلمية -->
     <section class="hero no-focus" aria-label="معرض الصور القلابة العلمية">
       <svg class="hero-svg" viewBox="0 0 1200 320" preserveAspectRatio="none">
         <path d="M0 70 H1200 M0 160 H1200 M0 250 H1200 M240 0 V320 M600 0 V320 M960 0 V320" stroke="#6ee7b7" stroke-dasharray="6 6" fill="none"/>
@@ -687,13 +541,22 @@ aside#sidebar.sidebar button {
       </div>
     </section>
 
-    <!-- الهيكل الرئيسي -->
     <div class="layout">
       <aside id="sidebar" class="sidebar no-focus no-print">
         <div class="user-box">
-          <div id="roleLabel" class="badge">قراءة فقط</div>
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <div class="row">
+              <img id="profileImgPreview" class="user-avatar" data-avatar-img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%230b84e8'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-size='22' font-family='sans-serif'%3EAC%3C/text%3E%3C/svg%3E" alt="صورة المستخدم" />
+              <div id="roleLabel" class="badge">قراءة فقط</div>
+            </div>
+            <label class="plus-upload admin-only-btn" title="تغيير صورة البروفايل" style="width:28px;height:28px;font-size:16px;">
+              <span>+</span>
+              <img id="profilePlusPreview" alt="" />
+              <input id="profileImgInput" type="file" accept="image/jpeg,image/jpg" data-target="profile" />
+            </label>
+          </div>
           <div id="userEmailLabel" style="font-weight:700; margin-top:6px;">--</div>
-          <div id="userTaskLabel" class="muted" style="margin-top:3px;">--</div>
+          <div id="userTaskLabel" class="muted" style="margin-top:3px; color:#cbd5e1;">--</div>
         </div>
 
         <nav id="navMenu" class="nav-list">
@@ -715,7 +578,9 @@ aside#sidebar.sidebar button {
           <button class="nav-btn" data-sec="security">⚖️ الأمان والحقوق</button>
         </nav>
 
-        <div class="row" style="margin-top:12px;">
+        <div id="adminMediaStatus" class="muted" style="margin-top:10px; color:#cbd5e1;"></div>
+
+        <div class="row" style="margin-top:10px;">
           <button id="exportBtn" type="button" class="btn btn-navy grow">تصدير JSON</button>
           <label class="btn grow" style="text-align:center;">
             استيراد JSON
@@ -725,7 +590,6 @@ aside#sidebar.sidebar button {
       </aside>
 
       <main class="content">
-        <!-- 1. المحاضرات والأرشيف -->
         <section id="sec-lectures" class="card sec">
           <div class="card-head">
             <div>
@@ -752,7 +616,6 @@ aside#sidebar.sidebar button {
           <div id="lecturesGrid" class="grid-3"></div>
         </section>
 
-        <!-- 2. المواد الدراسية -->
         <section id="sec-subjects" class="card sec hidden">
           <div class="card-head">
             <div>
@@ -762,13 +625,18 @@ aside#sidebar.sidebar button {
             <form id="addSubjectForm" class="row admin-only-form">
               <input id="newSubjectCode" type="text" placeholder="الرمز (مثل FIN)" style="width:110px;" />
               <input id="newSubjectInput" type="text" required placeholder="اسم مادة جديدة..." />
+              <input id="subjectCoverUrl" type="hidden" />
+              <label class="plus-upload" title="صورة غلاف المادة" style="width:36px;height:36px;">
+                <span>+</span>
+                <img id="subjectImgPreview" alt="" />
+                <input id="subjectImgInput" type="file" accept="image/jpeg,image/jpg" data-target="subject" />
+              </label>
               <button type="submit" class="btn btn-primary">+ إضافة مادة جديدة</button>
             </form>
           </div>
           <div id="subjectsGrid" class="grid-3"></div>
         </section>
 
-        <!-- 3. مواد جديدة / قيد المراجعة (للأدمن فقط) -->
         <section id="sec-new-subjects" class="card sec hidden">
           <div class="card-head">
             <div>
@@ -782,7 +650,6 @@ aside#sidebar.sidebar button {
           </table>
         </section>
 
-        <!-- 4. الدردشة الداخلية -->
         <section id="sec-chat" class="card sec hidden">
           <div class="card-head">
             <h2 class="card-title">الدردشة الداخلية</h2>
@@ -795,7 +662,6 @@ aside#sidebar.sidebar button {
           </form>
         </section>
 
-        <!-- 5. الحضور والغياب -->
         <section id="sec-attendance" class="card sec hidden">
           <div class="card-head">
             <h2 class="card-title">سجل الحضور والغياب</h2>
@@ -816,7 +682,6 @@ aside#sidebar.sidebar button {
           </table>
         </section>
 
-        <!-- 6. الاختبارات والواجبات -->
         <section id="sec-quizzes" class="card sec hidden">
           <h2 class="card-title" style="margin-bottom:12px;">الاختبارات القصيرة (من المحاضرات المدمجة)</h2>
           <div id="quizBox" class="grid-2" style="margin-bottom:12px;"></div>
@@ -826,13 +691,11 @@ aside#sidebar.sidebar button {
           </div>
         </section>
 
-        <!-- 7. الجدول الأسبوعي -->
         <section id="sec-timetable" class="card sec hidden">
           <h2 class="card-title" style="margin-bottom:12px;">الجدول الأسبوعي والامتحانات</h2>
           <div id="timetableGrid" class="grid-3"></div>
         </section>
 
-        <!-- 8. حاسبة المعدل GPA -->
         <section id="sec-gpa" class="card sec hidden">
           <h2 class="card-title" style="margin-bottom:12px;">حاسبة المعدل التراكمي والدرجات</h2>
           <div id="gpaList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
@@ -843,7 +706,6 @@ aside#sidebar.sidebar button {
           </div>
         </section>
 
-        <!-- 9. بطاقات المراجعة -->
         <section id="sec-flashcards" class="card sec hidden" style="text-align:center;">
           <h2 class="card-title" style="margin-bottom:12px;">بطاقات المراجعة السريعة</h2>
           <div id="cardFace" class="card" style="background:var(--primary); color:#fff; max-width:600px; margin:0 auto 14px; cursor:pointer;">
@@ -856,13 +718,11 @@ aside#sidebar.sidebar button {
           </div>
         </section>
 
-        <!-- 10. لوحة المتصدرين -->
         <section id="sec-leaderboard" class="card sec hidden">
           <h2 class="card-title" style="margin-bottom:12px;">لوحة المتصدرين</h2>
           <div id="leadersBox" class="grid-3"></div>
         </section>
 
-        <!-- 11. مؤقت بومودورو -->
         <section id="sec-pomodoro" class="card sec hidden" style="text-align:center;">
           <h2 class="card-title">مؤقت بومودورو (25 / 5)</h2>
           <div id="pomoMode" class="muted" style="margin-top:6px;">جلسة دراسة</div>
@@ -874,7 +734,6 @@ aside#sidebar.sidebar button {
           </div>
         </section>
 
-        <!-- 12. ملاحظاتي الشخصية -->
         <section id="sec-notes" class="card sec hidden">
           <div class="card-head">
             <h2 class="card-title">ملاحظاتي الشخصية (حفظ تلقائي)</h2>
@@ -883,7 +742,6 @@ aside#sidebar.sidebar button {
           <textarea id="notesArea" rows="7" placeholder="اكتب ملاحظاتك هنا..."></textarea>
         </section>
 
-        <!-- 13. المساعد الذكي AI -->
         <section id="sec-ai" class="card sec hidden">
           <h2 class="card-title" style="margin-bottom:10px;">المساعد الذكي AI</h2>
           <div id="aiBox" style="height:240px; overflow-y:auto; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin-bottom:10px;"></div>
@@ -893,7 +751,6 @@ aside#sidebar.sidebar button {
           </form>
         </section>
 
-        <!-- 14. تقرير المستخدمين والتدقيق (للأدمن فقط) -->
         <section id="sec-reports" class="card sec hidden">
           <div class="card-head">
             <h2 class="card-title">تقرير المستخدمين وسجل التدقيق (الأدمن فقط)</h2>
@@ -905,7 +762,6 @@ aside#sidebar.sidebar button {
           </table>
         </section>
 
-        <!-- 15. إدارة الأدمن والصلاحيات والمهام -->
         <section id="sec-admin" class="card sec hidden">
           <div class="grid-2">
             <div class="card" style="background:var(--surface-2);">
@@ -960,7 +816,6 @@ aside#sidebar.sidebar button {
           </div>
         </section>
 
-        <!-- 16. الأمان وحقوق الملكية -->
         <section id="sec-security" class="card sec hidden">
           <h2 class="card-title" style="margin-bottom:8px;">الأمان وحقوق الملكية الفكرية</h2>
           <p class="muted" style="font-size:13px;">
@@ -971,7 +826,6 @@ aside#sidebar.sidebar button {
     </div>
   </div>
 
-  <!-- نافذة إضافة محاضرة PDF (للأدمن فقط) -->
   <div id="lecModal" class="modal hidden">
     <div class="modal-box">
       <div class="card-head">
@@ -1005,7 +859,6 @@ aside#sidebar.sidebar button {
     </div>
   </div>
 
-  <!-- نافذة عارض PDF المدمج + بديل نصي -->
   <div id="viewerModal" class="modal hidden">
     <div class="modal-box wide">
       <div class="card-head">
@@ -1034,7 +887,6 @@ aside#sidebar.sidebar button {
     </div>
   </div>
 
-  <!-- نافذة تأكيد حذف محاضرة -->
   <div id="deleteLecModal" class="modal hidden">
     <div class="modal-box" style="max-width:420px; text-align:center;">
       <h3 style="margin:0 0 8px;">تأكيد حذف المحاضرة</h3>
@@ -1046,7 +898,6 @@ aside#sidebar.sidebar button {
     </div>
   </div>
 
-  <!-- نافذة إعدادات Supabase -->
   <div id="sbModal" class="modal hidden">
     <div class="modal-box">
       <div class="card-head">
@@ -1057,7 +908,7 @@ aside#sidebar.sidebar button {
         <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" />
         <input id="sbKeyInput" type="text" placeholder="Supabase Anon Key" />
         <div class="row">
-          <button id="saveSbModalBtn" type="button" class="btn btn-primary">حفظ الإعدادات</button>
+          <button id="saveSbModalBtn" type="button" class="btn btn-primary">حفظ وربط Supabase</button>
           <button id="copySqlBtn" type="button" class="btn btn-navy">نسخ SQL Schema</button>
         </div>
         <pre id="sqlPreview" class="muted" style="background:var(--surface-2); padding:10px; border-radius:10px; overflow-x:auto; max-height:200px;">create table if not exists public.profiles (
@@ -1070,7 +921,6 @@ create table if not exists public.lectures (
     </div>
   </div>
 
-  <!-- نافذة QR -->
   <div id="qrModal" class="modal hidden">
     <div class="modal-box" style="max-width:360px; text-align:center;">
       <div class="card-head">
@@ -1083,25 +933,25 @@ create table if not exists public.lectures (
   </div>
 
   <div id="toasts" class="toasts"></div>
-
   <script>
     (function () {
       const STORAGE_KEY = 'econ_accounting_canvas_v2';
       const ADMIN_EMAIL = 'akalf49@gmail.com';
       const DEFAULT_SUBJECTS = [
-        { code: 'ACC', name: 'المحاسبة' },
-        { code: 'HR', name: 'حقوق الإنسان' },
-        { code: 'ECO', name: 'الاقتصاد' },
-        { code: 'MTH', name: 'الرياضيات' },
-        { code: 'ENG', name: 'الإنكليزي' },
-        { code: 'MGT', name: 'مبادئ الإدارة' },
-        { code: 'LBR', name: 'العمال' }
+        { code: 'ACC', name: 'المحاسبة', cover_url: '' },
+        { code: 'HR', name: 'حقوق الإنسان', cover_url: '' },
+        { code: 'ECO', name: 'الاقتصاد', cover_url: '' },
+        { code: 'MTH', name: 'الرياضيات', cover_url: '' },
+        { code: 'ENG', name: 'الإنكليزي', cover_url: '' },
+        { code: 'MGT', name: 'مبادئ الإدارة', cover_url: '' },
+        { code: 'LBR', name: 'العمال', cover_url: '' }
       ];
 
       const DEFAULT_STATE = {
         lang: 'ar',
         dark: false,
         currentUser: null,
+        media: { profile: '', 'auth-bg': '' },
         users: [
           {
             name: 'المدير العام (الأدمن)',
@@ -1216,6 +1066,31 @@ create table if not exists public.lectures (
 
       const cloneDefault = () => JSON.parse(JSON.stringify(DEFAULT_STATE));
 
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function initSupabaseClient() {
+        const url = (state.supabase?.url || '').trim();
+        const key = (state.supabase?.key || '').trim();
+        if (url && key && window.supabase?.createClient) {
+          try {
+            window.supabaseClient = window.supabase.createClient(url, key);
+            setMediaStatus('تم ربط Supabase بنجاح.');
+          } catch {
+            window.supabaseClient = null;
+            setMediaStatus('تعذر تهيئة عميل Supabase؛ تحقق من الرابط والمفتاح.', true);
+          }
+        } else {
+          window.supabaseClient = null;
+        }
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -1228,6 +1103,7 @@ create table if not exists public.lectures (
           return {
             ...cloneDefault(),
             ...parsed,
+            media: { ...DEFAULT_STATE.media, ...(parsed.media || {}) },
             users,
             subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS],
             lectures: Array.isArray(parsed.lectures) && parsed.lectures.length ? parsed.lectures : cloneDefault().lectures,
@@ -1248,7 +1124,8 @@ create table if not exists public.lectures (
       let slideTimer = null;
 
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { toast('تعذر حفظ الملف الكبير في التخزين المحلي، استخدم رابط PDF'); }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { toast('تعذر حفظ الملف الكبير في التخزين المحلي، استخدم رابط PDF'); }
       }
 
       function toast(msg) {
@@ -1433,7 +1310,7 @@ create table if not exists public.lectures (
           const el = document.getElementById(id);
           if (!el) return;
           const prev = el.value;
-          el.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+          el.innerHTML = list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
           if (list.includes(prev)) el.value = prev;
         });
       }
@@ -1456,7 +1333,7 @@ create table if not exists public.lectures (
         document.getElementById('viewerMeta').textContent = `${lecture.subject} • ${lecture.instructor} • ${lecture.stage || 'المرحلة الأولى'}`;
         document.getElementById('viewerSummary').textContent = lecture.notes || 'لا يوجد ملخص نصي.';
         const ul = document.getElementById('viewerPoints');
-        ul.innerHTML = (lecture.keyPoints || []).map(p => `<li>${p}</li>`).join('');
+        ul.innerHTML = (lecture.keyPoints || []).map(p => `<li>${escapeHtml(p)}</li>`).join('');
 
         const source = lecture.pdfDataUrl || normalizePdfUrl(lecture.url);
         const frameWrap = document.getElementById('viewerFrameWrap');
@@ -1474,7 +1351,9 @@ create table if not exists public.lectures (
           iframe.src = source;
           newTab.href = source;
           status.className = 'badge';
-          status.textContent = lecture.pdfDataUrl ? `تم تحميل الملف المحلي: ${lecture.pdfName || 'PDF'}` : 'تم تحميل رابط PDF في العارض المدمج';
+          status.textContent = lecture.pdfDataUrl
+            ? `تم تحميل الملف المحلي: ${lecture.pdfName || 'PDF'}`
+            : 'تم تحميل رابط PDF في العارض المدمج (إن لم يظهر استخدم "فتح في تبويب جديد").';
         }
         document.getElementById('viewerPrintBtn').onclick = () => window.print();
         document.getElementById('viewerModal').classList.remove('hidden');
@@ -1503,20 +1382,25 @@ create table if not exists public.lectures (
         grid.innerHTML = filtered.map(l => {
           const wa = encodeURIComponent(`محاضرة: ${l.title} (${l.subject})`);
           const hasPdf = Boolean(l.pdfDataUrl || normalizePdfUrl(l.url));
+          const subjObj = state.subjects.find(s => s.name === l.subject);
+          const coverHtml = subjObj && subjObj.cover_url
+            ? `<img class="subject-cover" src="${escapeHtml(subjObj.cover_url)}" alt="${escapeHtml(l.subject)}" />`
+            : '';
           return `
             <article class="card" style="padding:14px;">
+              ${coverHtml}
               <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-                <span class="badge">${l.subject}</span>
-                <span class="chip">${hasPdf ? 'PDF مرفق' : l.type}</span>
+                <span class="badge">${escapeHtml(l.subject)}</span>
+                <span class="chip">${hasPdf ? 'PDF مرفق' : escapeHtml(l.type)}</span>
               </div>
-              <h3 style="margin:0 0 6px; font-size:15px;">${l.title}</h3>
-              <div class="muted" style="margin-bottom:8px;">${l.notes || ''}</div>
-              <div class="muted" style="margin-bottom:10px;">${l.instructor} • ${l.date}</div>
+              <h3 style="margin:0 0 6px; font-size:15px;">${escapeHtml(l.title)}</h3>
+              <div class="muted" style="margin-bottom:8px;">${escapeHtml(l.notes || '')}</div>
+              <div class="muted" style="margin-bottom:10px;">${escapeHtml(l.instructor)} • ${escapeHtml(l.date)}</div>
               <div class="row">
-                <button type="button" class="btn btn-navy" onclick="window.__openLec('${l.id}')">فتح / عرض</button>
+                <button type="button" class="btn btn-navy" onclick="window.__openLec('${escapeHtml(l.id)}')">فتح / عرض</button>
                 <a class="btn btn-primary" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">واتساب</a>
-                ${adminOk ? `<button type="button" class="btn btn-warn" onclick="window.__archLec('${l.id}')">${l.archived ? 'استعادة' : 'أرشفة'}</button>` : ''}
-                ${adminOk ? `<button type="button" class="btn btn-danger" onclick="window.__askDelLec('${l.id}')">حذف</button>` : ''}
+                ${adminOk ? `<button type="button" class="btn btn-warn" onclick="window.__archLec('${escapeHtml(l.id)}')">${l.archived ? 'استعادة' : 'أرشفة'}</button>` : ''}
+                ${adminOk ? `<button type="button" class="btn btn-danger" onclick="window.__askDelLec('${escapeHtml(l.id)}')">حذف</button>` : ''}
               </div>
             </article>
           `;
@@ -1548,21 +1432,51 @@ create table if not exists public.lectures (
       };
 
       function renderSubjects() {
+        const adminOk = isAdmin();
         document.getElementById('subjectsGrid').innerHTML = state.subjects.map(s => {
           const cnt = state.lectures.filter(l => l.subject === s.name).length;
-          return `<div class="card" style="padding:14px;"><span class="badge">${s.code}</span><strong style="display:block; margin-top:6px;">${s.name}</strong><div class="muted">${cnt} محاضرة</div></div>`;
+          const cover = s.cover_url ? `<img class="subject-cover" src="${escapeHtml(s.cover_url)}" alt="${escapeHtml(s.name)}" />` : '';
+          return `
+            <div class="card" style="padding:14px;">
+              ${cover}
+              <div class="row" style="justify-content:space-between;">
+                <span class="badge">${escapeHtml(s.code)}</span>
+                ${adminOk ? `<label class="plus-upload" title="تغيير غلاف المادة" style="width:28px;height:28px;font-size:16px;">
+                  <span>+</span>
+                  <input type="file" accept="image/jpeg,image/jpg" data-target="subject" data-subject-code="${escapeHtml(s.code)}" onchange="window.__uploadSubjectCover(event, '${escapeHtml(s.code)}')" />
+                </label>` : ''}
+              </div>
+              <strong style="display:block; margin-top:6px;">${escapeHtml(s.name)}</strong>
+              <div class="muted">${cnt} محاضرة</div>
+            </div>
+          `;
         }).join('');
       }
+
+      window.__uploadSubjectCover = async (e, code) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = await window.__handleAdminImageUpload(file, 'subject', code);
+        if (url) {
+          const subj = state.subjects.find(s => s.code === code);
+          if (subj) {
+            subj.cover_url = url;
+            saveState();
+            renderSubjects();
+            renderLectures();
+          }
+        }
+      };
 
       function renderNewSubjects() {
         if (!isAdmin()) return;
         document.getElementById('newSubjectsBody').innerHTML = state.newSubjectsLog.map((s, i) => `
           <tr>
-            <td><span class="badge">${s.code}</span></td>
-            <td>${s.name}</td>
-            <td><span class="badge ${s.status === 'قيد المراجعة' ? 'badge-warn' : ''}">${s.status}</span></td>
-            <td class="muted">${s.by}</td>
-            <td class="muted">${s.at}</td>
+            <td><span class="badge">${escapeHtml(s.code)}</span></td>
+            <td>${escapeHtml(s.name)}</td>
+            <td><span class="badge ${s.status === 'قيد المراجعة' ? 'badge-warn' : ''}">${escapeHtml(s.status)}</span></td>
+            <td class="muted">${escapeHtml(s.by)}</td>
+            <td class="muted">${escapeHtml(s.at)}</td>
             <td class="row">
               ${s.status === 'قيد المراجعة' ? `<button class="btn btn-primary" onclick="window.__approveSubj(${i})">اعتماد</button>` : ''}
               <button class="btn btn-danger" onclick="window.__delSubjLog(${i})">إزالة</button>
@@ -1593,15 +1507,15 @@ create table if not exists public.lectures (
         const msgs = state.chat.filter(m => m.room === room);
         document.getElementById('chatBox').innerHTML = msgs.map(m => `
           <div style="padding:8px 10px; border-bottom:1px solid var(--border);">
-            <div class="muted"><strong>${m.sender}</strong> • ${m.time}</div>
-            <div>${m.text}</div>
+            <div class="muted"><strong>${escapeHtml(m.sender)}</strong> • ${escapeHtml(m.time)}</div>
+            <div>${escapeHtml(m.text)}</div>
           </div>
         `).join('') || '<div class="muted">لا توجد رسائل بعد.</div>';
       }
 
       function renderAttendance() {
         document.getElementById('attBody').innerHTML = state.attendance.map(a => `
-          <tr><td>${a.student}</td><td>${a.subject}</td><td><span class="badge ${a.status === 'غائب' ? 'badge-danger' : ''}">${a.status}</span></td><td class="muted">${a.time}</td></tr>
+          <tr><td>${escapeHtml(a.student)}</td><td>${escapeHtml(a.subject)}</td><td><span class="badge ${a.status === 'غائب' ? 'badge-danger' : ''}">${escapeHtml(a.status)}</span></td><td class="muted">${escapeHtml(a.time)}</td></tr>
         `).join('');
       }
 
@@ -1615,8 +1529,8 @@ create table if not exists public.lectures (
       function renderQuiz() {
         document.getElementById('quizBox').innerHTML = QUIZZES.map((item, i) => `
           <div class="card" style="padding:12px; background:var(--surface-2);">
-            <div style="font-weight:700; margin-bottom:6px;">${i + 1}. ${item.q}</div>
-            ${item.opts.map((o, idx) => `<label style="display:block; font-size:13px;"><input type="radio" name="qz${i}" value="${idx}" style="width:auto;" /> ${o}</label>`).join('')}
+            <div style="font-weight:700; margin-bottom:6px;">${i + 1}. ${escapeHtml(item.q)}</div>
+            ${item.opts.map((o, idx) => `<label style="display:block; font-size:13px;"><input type="radio" name="qz${i}" value="${idx}" style="width:auto;" /> ${escapeHtml(o)}</label>`).join('')}
           </div>
         `).join('');
       }
@@ -1627,13 +1541,13 @@ create table if not exists public.lectures (
           ['الاثنين', 'الاقتصاد (10:00) • الإنكليزي (12:00)'],
           ['الثلاثاء', 'حقوق الإنسان (09:30) • مبادئ الإدارة (11:30)']
         ];
-        document.getElementById('timetableGrid').innerHTML = rows.map(([d, t]) => `<div class="card" style="padding:14px;"><strong>${d}</strong><div class="muted">${t}</div></div>`).join('');
+        document.getElementById('timetableGrid').innerHTML = rows.map(([d, t]) => `<div class="card" style="padding:14px;"><strong>${escapeHtml(d)}</strong><div class="muted">${escapeHtml(t)}</div></div>`).join('');
       }
 
       function addGpaRow(name = '', score = '') {
         const div = document.createElement('div');
         div.className = 'row';
-        div.innerHTML = `<input class="grow gpa-name" type="text" value="${name}" placeholder="اسم المادة" /><input class="gpa-score" type="number" min="0" max="100" value="${score}" placeholder="الدرجة" style="width:110px;" />`;
+        div.innerHTML = `<input class="grow gpa-name" type="text" value="${escapeHtml(name)}" placeholder="اسم المادة" /><input class="gpa-score" type="number" min="0" max="100" value="${escapeHtml(score)}" placeholder="الدرجة" style="width:110px;" />`;
         document.getElementById('gpaList').appendChild(div);
       }
 
@@ -1651,7 +1565,7 @@ create table if not exists public.lectures (
 
       function renderLeaders() {
         const leaders = [['مريم حسن', 980], ['علي حسين', 920], ['نور الهدى', 875]];
-        document.getElementById('leadersBox').innerHTML = leaders.map(([n, p], i) => `<div class="card" style="padding:14px;"><strong>#${i + 1} ${n}</strong><div class="badge" style="margin-top:6px;">${p} نقطة</div></div>`).join('');
+        document.getElementById('leadersBox').innerHTML = leaders.map(([n, p], i) => `<div class="card" style="padding:14px;"><strong>#${i + 1} ${escapeHtml(n)}</strong><div class="badge" style="margin-top:6px;">${p} نقطة</div></div>`).join('');
       }
 
       let pomoSec = 1500, pomoTimer = null, pomoStudy = true;
@@ -1670,7 +1584,7 @@ create table if not exists public.lectures (
       function renderReports() {
         if (!isAdmin()) return;
         document.getElementById('reportsBody').innerHTML = state.activity.map(a => `
-          <tr><td>${a.user}</td><td>${a.role}</td><td>${a.action}</td><td>${a.device || 'Web'}</td><td class="muted">${a.time}</td></tr>
+          <tr><td>${escapeHtml(a.user)}</td><td>${escapeHtml(a.role)}</td><td>${escapeHtml(a.action)}</td><td>${escapeHtml(a.device || 'Web')}</td><td class="muted">${escapeHtml(a.time)}</td></tr>
         `).join('');
       }
 
@@ -1680,14 +1594,14 @@ create table if not exists public.lectures (
           <div class="card" style="padding:10px;">
             <div class="row" style="justify-content:space-between;">
               <div>
-                <strong>${u.email}</strong> <span class="badge">${u.role}</span>
+                <strong>${escapeHtml(u.email)}</strong> <span class="badge">${escapeHtml(u.role)}</span>
                 ${u.active === false ? '<span class="badge badge-danger">موقوف</span>' : ''}
-                <div class="muted">المهمة: ${u.task || 'قراءة فقط'}</div>
+                <div class="muted">المهمة: ${escapeHtml(u.task || 'قراءة فقط')}</div>
               </div>
               ${u.email !== ADMIN_EMAIL ? `
                 <div class="row">
-                  <button class="btn btn-warn" onclick="window.__toggleUser('${u.email}')">${u.active === false ? 'تفعيل' : 'تعليق'}</button>
-                  <button class="btn btn-danger" onclick="window.__delUser('${u.email}')">إزالة</button>
+                  <button class="btn btn-warn" onclick="window.__toggleUser('${escapeHtml(u.email)}')">${u.active === false ? 'تفعيل' : 'تعليق'}</button>
+                  <button class="btn btn-danger" onclick="window.__delUser('${escapeHtml(u.email)}')">إزالة</button>
                 </div>
               ` : ''}
             </div>
@@ -1697,7 +1611,7 @@ create table if not exists public.lectures (
         document.getElementById('recoveryList').innerHTML = state.recoveryRequests.length
           ? state.recoveryRequests.map((r, i) => `
             <div class="row" style="justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:6px;">
-              <div><strong>${r.email}</strong> <span class="muted">${r.at}</span></div>
+              <div><strong>${escapeHtml(r.email)}</strong> <span class="muted">${escapeHtml(r.at)}</span></div>
               <div class="row">
                 <button class="btn btn-primary" onclick="window.__approveRec(${i})">موافقة</button>
                 <button class="btn btn-danger" onclick="window.__rejectRec(${i})">رفض</button>
@@ -1745,16 +1659,27 @@ create table if not exists public.lectures (
         renderAdmin();
       };
 
+      function triggerNavProgress() {
+        const bar = document.getElementById('navProgress');
+        if (!bar) return;
+        bar.classList.remove('is-active');
+        void bar.offsetWidth;
+        bar.classList.add('is-active');
+        setTimeout(() => bar.classList.remove('is-active'), 520);
+      }
+
       function switchSection(sec) {
         if ((sec === 'admin' || sec === 'reports' || sec === 'new-subjects') && !isAdmin()) {
           toast('هذا القسم مخصص للأدمن فقط');
           sec = 'lectures';
         }
+        triggerNavProgress();
         document.querySelectorAll('.sec').forEach(s => s.classList.add('hidden'));
         const target = document.getElementById('sec-' + sec);
         if (target) target.classList.remove('hidden');
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
         document.getElementById('sidebar').classList.remove('open');
+        window.scrollTo({ top: 180, behavior: 'smooth' });
         if (sec === 'reports') renderReports();
         if (sec === 'admin') renderAdmin();
         if (sec === 'new-subjects') renderNewSubjects();
@@ -1787,6 +1712,118 @@ create table if not exists public.lectures (
           }
         }
       }
+
+      const MAX_IMG_BYTES = 2 * 1024 * 1024;
+      const ALLOWED_TYPES = ['image/jpeg', 'image/jpg'];
+
+      function setMediaStatus(msg, isError = false) {
+        const el = document.getElementById('adminMediaStatus');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = isError ? '#fca5a5' : '#6ee7b7';
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function applyImageToUI(target, url, subjectCode = '') {
+        if (!url) return;
+        if (target === 'profile') {
+          state.media.profile = url;
+          document.querySelectorAll('[data-avatar-img], .user-avatar').forEach(img => {
+            if (img.tagName === 'IMG') img.src = url;
+          });
+          const plusImg = document.getElementById('profilePlusPreview');
+          if (plusImg) {
+            plusImg.src = url;
+            plusImg.closest('.plus-upload')?.classList.add('has-img');
+          }
+        }
+
+        if (target === 'subject') {
+          const prev = document.getElementById('subjectImgPreview');
+          if (prev) {
+            prev.src = url;
+            prev.closest('.plus-upload')?.classList.add('has-img');
+          }
+          const hiddenInput = document.getElementById('subjectCoverUrl');
+          if (hiddenInput) hiddenInput.value = url;
+          if (subjectCode) {
+            const subj = state.subjects.find(s => s.code === subjectCode);
+            if (subj) subj.cover_url = url;
+          }
+        }
+
+        if (target === 'auth-bg') {
+          state.media['auth-bg'] = url;
+          const prev = document.getElementById('authBgPreview');
+          if (prev) {
+            prev.src = url;
+            prev.closest('.plus-upload')?.classList.add('has-img');
+          }
+          const gate = document.getElementById('authGate');
+          if (gate) {
+            gate.style.backgroundImage = `linear-gradient(rgba(6,22,46,.78), rgba(12,39,77,.84)), url("${url}")`;
+            gate.style.backgroundSize = 'cover';
+            gate.style.backgroundPosition = 'center';
+          }
+        }
+        saveState();
+      }
+
+      async function handleAdminImageUpload(file, target, subjectCode = '') {
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          throw new Error('يُسمح فقط بملفات JPG أو JPEG.');
+        }
+        if (file.size > MAX_IMG_BYTES) {
+          throw new Error('حجم الصورة يجب أن يكون أقل من 2 MB.');
+        }
+
+        const dataUrl = await readFileAsDataUrl(file);
+        applyImageToUI(target, dataUrl, subjectCode);
+
+        if (!window.supabaseClient) {
+          setMediaStatus('تم الحفظ محلياً (اربط Supabase لحفظ دائم عبر الأجهزة).');
+          return dataUrl;
+        }
+
+        const ext = file.name.split('.').pop().toLowerCase() === 'jpeg' ? 'jpeg' : 'jpg';
+        const filePath = `${target}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+        const { error: uploadError } = await window.supabaseClient.storage
+          .from('platform-images')
+          .upload(filePath, file, { contentType: 'image/jpeg', upsert: true });
+
+        if (uploadError) throw uploadError;
+
+        const { data } = window.supabaseClient.storage
+          .from('platform-images')
+          .getPublicUrl(filePath);
+
+        const publicUrl = data.publicUrl;
+        applyImageToUI(target, publicUrl, subjectCode);
+        setMediaStatus('تم رفع الصورة إلى Supabase وحفظ رابطها بنجاح.');
+        return publicUrl;
+      }
+
+      window.__handleAdminImageUpload = async (file, target, subjectCode = '') => {
+        try {
+          setMediaStatus('جاري رفع الصورة...');
+          const url = await handleAdminImageUpload(file, target, subjectCode);
+          toast('تم تحديث الصورة');
+          return url;
+        } catch (err) {
+          setMediaStatus(err.message || 'فشل رفع الصورة.', true);
+          toast(err.message || 'فشل رفع الصورة');
+          return '';
+        }
+      };
 
       function bindEvents() {
         document.getElementById('drawerToggle').onclick = () => document.getElementById('sidebar').classList.toggle('open');
@@ -1876,6 +1913,7 @@ create table if not exists public.lectures (
           try { localStorage.removeItem(STORAGE_KEY); } catch {}
           state = cloneDefault();
           saveState();
+          initSupabaseClient();
           document.getElementById('gateMsg').style.color = 'var(--accent-dark)';
           document.getElementById('gateMsg').textContent = 'تمت إعادة ضبط الجلسة المحلية دون إعادة تحميل.';
           renderAll();
@@ -1967,8 +2005,9 @@ create table if not exists public.lectures (
           if (!isAdmin()) return toast('إضافة المواد للأدمن فقط');
           const name = document.getElementById('newSubjectInput').value.trim();
           const code = (document.getElementById('newSubjectCode').value.trim() || name.slice(0, 3)).toUpperCase();
+          const cover_url = document.getElementById('subjectCoverUrl').value.trim();
           if (!name || state.subjects.some(s => s.name === name)) return toast('المادة موجودة مسبقاً');
-          state.subjects.push({ code, name });
+          state.subjects.push({ code, name, cover_url });
           state.newSubjectsLog.unshift({
             code, name, status: 'قيد المراجعة', by: ADMIN_EMAIL, at: new Date().toLocaleDateString()
           });
@@ -1977,7 +2016,10 @@ create table if not exists public.lectures (
           syncSelects();
           renderSubjects();
           renderNewSubjects();
+          renderLectures();
           e.target.reset();
+          document.getElementById('subjectCoverUrl').value = '';
+          document.getElementById('subjectImgPreview')?.closest('.plus-upload')?.classList.remove('has-img');
           toast('تمت إضافة المادة وتسجيلها في المواد الجديدة');
         };
 
@@ -2079,7 +2121,7 @@ create table if not exists public.lectures (
           if (q.includes('مصفوف')) ans = 'سعة المصفوفة = الصفوف × الأعمدة، ومصفوفة الوحدة عناصر قطرها الرئيسي 1 والباقي 0.';
           if (q.includes('حقوق')) ans = 'الشرعة الدولية تشمل الإعلان العالمي (1948) والعهدين الدوليين (1966)، والدستور العراقي (2005) ينظم الحقوق والحريات.';
           const box = document.getElementById('aiBox');
-          box.innerHTML += `<div style="margin-bottom:6px;"><strong>أنت:</strong> ${q}</div><div style="margin-bottom:10px; color:var(--accent-dark);"><strong>AI:</strong> ${ans}</div>`;
+          box.innerHTML += `<div style="margin-bottom:6px;"><strong>أنت:</strong> ${escapeHtml(q)}</div><div style="margin-bottom:10px; color:var(--accent-dark);"><strong>AI:</strong> ${escapeHtml(ans)}</div>`;
           e.target.reset();
         };
 
@@ -2107,7 +2149,8 @@ create table if not exists public.lectures (
             key: document.getElementById('sbKeyInput').value.trim()
           };
           saveState();
-          toast('تم حفظ إعدادات Supabase');
+          initSupabaseClient();
+          toast('تم حفظ إعدادات وربط Supabase');
         };
         document.getElementById('copySqlBtn').onclick = () => {
           const sql = document.getElementById('sqlPreview').textContent;
@@ -2137,12 +2180,26 @@ create table if not exists public.lectures (
               const parsed = JSON.parse(String(r.result));
               state = { ...cloneDefault(), ...parsed };
               saveState();
+              initSupabaseClient();
               renderAll();
               toast('تم استيراد النسخة الاحتياطية');
             } catch { toast('ملف JSON غير صالح'); }
           };
           r.readAsText(f);
         };
+
+        document.querySelectorAll('#profileImgInput, #subjectImgInput, #authBgInput').forEach((input) => {
+          input.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            const target = e.target.dataset.target;
+            if (!file || !target) return;
+            const url = await window.__handleAdminImageUpload(file, target);
+            if (url && target === 'subject') {
+              renderSubjects();
+              renderLectures();
+            }
+          });
+        });
       }
 
       function renderAll() {
@@ -2150,6 +2207,8 @@ create table if not exists public.lectures (
         syncSelects();
         document.getElementById('tickerTrack').textContent = state.announcements.map(a => '📢 ' + a).join('   •   ');
         renderAuth();
+        if (state.media?.profile) applyImageToUI('profile', state.media.profile);
+        if (state.media?.['auth-bg']) applyImageToUI('auth-bg', state.media['auth-bg']);
         renderLectures();
         renderSubjects();
         renderNewSubjects();
@@ -2165,6 +2224,7 @@ create table if not exists public.lectures (
         renderAdmin();
       }
 
+      initSupabaseClient();
       initSlides();
       initGateSlides();
       bindEvents();
@@ -2175,98 +2235,5 @@ create table if not exists public.lectures (
       renderAll();
     })();
   </script>
-  <script>
-const MAX_IMG_BYTES = 2 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/jpg"];
-
-function setMediaStatus(msg, isError = false) {
-  const el = document.getElementById("adminMediaStatus");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = isError ? "#dc2626" : "#0f766e";
-}
-
-function applyImageToUI(target, url) {
-  if (target === "profile") {
-    const prev = document.getElementById("profileImgPreview");
-    if (prev) { prev.src = url; prev.style.display = "block"; }
-    document.querySelectorAll("[data-avatar-img], .user-avatar").forEach((img) => {
-      if (img.tagName === "IMG") img.src = url;
-    });
-  }
-
-  if (target === "subject") {
-    const prev = document.getElementById("subjectImgPreview");
-    if (prev) { prev.src = url; prev.style.display = "block"; }
-    const hiddenInput = document.getElementById("subjectCoverUrl");
-    if (hiddenInput) hiddenInput.value = url;
-  }
-
-  if (target === "auth-bg") {
-    const prev = document.getElementById("authBgPreview");
-    if (prev) { prev.src = url; prev.style.display = "block"; }
-    const gate = document.getElementById("authGate");
-    if (gate) {
-      gate.style.backgroundImage = `linear-gradient(rgba(6,22,46,.78), rgba(12,39,77,.84)), url("${url}")`;
-      gate.style.backgroundSize = "cover";
-      gate.style.backgroundPosition = "center";
-    }
-  }
-}
-
-async function handleAdminImageUpload(file, target) {
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    throw new Error("يُسمح فقط بملفات JPG أو JPEG.");
-  }
-  if (file.size > MAX_IMG_BYTES) {
-    throw new Error("حجم الصورة يجب أن يكون أقل من 2 MB.");
-  }
-
-  const localPreview = URL.createObjectURL(file);
-  applyImageToUI(target, localPreview);
-
-  if (!window.supabaseClient) {
-    const cache = JSON.parse(localStorage.getItem("admin_temp_images") || "{}");
-    cache[target] = localPreview;
-    localStorage.setItem("admin_temp_images", JSON.stringify(cache));
-    setMediaStatus("تمت المعاينة محلياً (اربط Supabase لحفظ دائم عبر الأجهزة).");
-    return localPreview;
-  }
-
-  const ext = file.name.split(".").pop().toLowerCase() === "jpeg" ? "jpeg" : "jpg";
-  const filePath = `${target}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-  const { error: uploadError } = await window.supabaseClient.storage
-    .from("platform-images")
-    .upload(filePath, file, { contentType: "image/jpeg", upsert: true });
-
-  if (uploadError) throw uploadError;
-
-  const { data } = window.supabaseClient.storage
-    .from("platform-images")
-    .getPublicUrl(filePath);
-
-  const publicUrl = data.publicUrl;
-  applyImageToUI(target, publicUrl);
-  setMediaStatus("تم رفع الصورة وحفظ رابطها بنجاح.");
-  return publicUrl;
-}
-
-document.querySelectorAll('.plus-upload input[type="file"][data-target], #profileImgInput, #subjectImgInput, #authBgInput').forEach((input) => {
-  input.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    const target = e.target.dataset.target;
-    if (!file || !target) return;
-
-    try {
-      setMediaStatus("جاري رفع الصورة...");
-      const url = await handleAdminImageUpload(file, target);
-      console.log("Saved URL:", target, url);
-    } catch (err) {
-      setMediaStatus(err.message || "فشل رفع الصورة.", true);
-    }
-  });
-});
-</script>
 </body>
 </html>
