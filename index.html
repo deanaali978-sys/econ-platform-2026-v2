@@ -108,6 +108,41 @@
   border: 1px solid #dbe4ef;
   color: #0f172a;
 }
+    .plus-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px dashed currentColor;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.plus-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.plus-upload img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.plus-upload.has-img img {
+  display: block;
+}
+.plus-upload.has-img span {
+  opacity: 0;
+}
     </style>
   <style>
     :root {
@@ -506,6 +541,11 @@ aside#sidebar.sidebar button {
         <div class="row">
           <button id="gateThemeBtn" type="button" class="btn">🌓</button>
           <button id="gateLangBtn" type="button" class="btn">🌐 EN/AR</button>
+          <label class="plus-upload" title="خلفية واجهة الدخول" style="background:rgba(255,255,255,.85);color:#0f172a;">
+  <span>+</span>
+  <img id="authBgPreview" alt="" />
+  <input id="authBgInput" type="file" accept="image/jpeg,image/jpg" data-target="auth-bg" />
+</label>
         </div>
       </div>
 
@@ -2212,7 +2252,7 @@ async function handleAdminImageUpload(file, target) {
   return publicUrl;
 }
 
-document.querySelectorAll('#adminMediaPanel input[type="file"]').forEach((input) => {
+document.querySelectorAll('.plus-upload input[type="file"][data-target], #profileImgInput, #subjectImgInput, #authBgInput').forEach((input) => {
   input.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     const target = e.target.dataset.target;
@@ -2228,29 +2268,5 @@ document.querySelectorAll('#adminMediaPanel input[type="file"]').forEach((input)
   });
 });
 </script>
- <div id="adminMediaPanel" class="card" style="padding:16px;display:grid;gap:14px;margin-top:16px;">
-  <h3 style="margin:0;">إدارة صور المنصة (JPG / JPEG)</h3>
-
-  <div style="display:grid;gap:6px;">
-    <label for="profileImgInput">صورة البروفايل (الأدمن / الحساب)</label>
-    <input id="profileImgInput" type="file" accept="image/jpeg,image/jpg" data-target="profile" />
-    <img id="profileImgPreview" alt="معاينة البروفايل" style="width:96px;height:96px;object-fit:cover;border-radius:12px;display:none;" />
-  </div>
-
-  <div style="display:grid;gap:6px;">
-    <label for="subjectImgInput">صورة المادة الدراسية</label>
-    <input id="subjectImgInput" type="file" accept="image/jpeg,image/jpg" data-target="subject" />
-    <img id="subjectImgPreview" alt="معاينة المادة" style="width:180px;height:110px;object-fit:cover;border-radius:12px;display:none;" />
-    <input type="hidden" id="subjectCoverUrl" />
-  </div>
-
-  <div style="display:grid;gap:6px;">
-    <label for="authBgInput">خلفية واجهة الدخول (#authGate)</label>
-    <input id="authBgInput" type="file" accept="image/jpeg,image/jpg" data-target="auth-bg" />
-    <img id="authBgPreview" alt="معاينة واجهة الدخول" style="width:220px;height:110px;object-fit:cover;border-radius:12px;display:none;" />
-  </div>
-
-  <small id="adminMediaStatus" style="opacity:.8;"></small>
-</div>
 </body>
 </html>
